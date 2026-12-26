@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ôn thi mạng máy tính</title>
+<meta name="claude:search" content="Trang ôn thi cuối kỳ môn Nhập môn mạng máy tính bằng tiếng Việt, chia theo 4 câu của đề: mô hình OSI và TCP/IP, dịch vụ mạng, thiết bị mạng, chia mạng con. Người học xem mô phỏng từng bước, thử hub, switch, router, firewall, bật tắt từng bit của địa chỉ IP, so sánh phân lớp với CIDR, tìm hiểu từng thiết bị mạng, lập kế hoạch VLSM, làm bài tập có chấm, trắc nghiệm và tự chấm câu tự luận. Giao diện nền trắng, bốn màu của dây cáp mạng. Networking study guide, subnet calculator, exam prep.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pc" viewBox="0 0 48 40"><rect x="5" y="3" width="38" height="25" rx="3"/><path d="M18 28v6h12v-6M12 36h24"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 48 40"><rect x="3" y="12" width="42" height="17" rx="3"/><path d="M10 18v5M17 18v5M24 18v5M31 18v5M38 18v5"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 48 40"><rect x="3" y="8" width="42" height="24" rx="3"/><path d="M12 16h22l-4-4M36 24H14l4 4"/></symbol>
+  <symbol id="i-router" viewBox="0 0 48 40"><circle cx="24" cy="20" r="17"/><path d="M24 17V8l-3 4m3-4 3 4M24 23v9l-3-4m3 4 3-4M8 20h11l-4-3m4 3-4 3M40 20H29l4-3m-4 3 4 3"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 48 40"><rect x="5" y="4" width="38" height="32" rx="2"/><path d="M5 15h38M5 25h38M18 4v11M31 4v11M12 15v10M24 15v10M36 15v10M18 25v11M31 25v11"/></symbol>
+  <symbol id="i-rwifi" viewBox="0 0 48 40"><rect x="6" y="24" width="36" height="12" rx="3"/><path d="M13 30h6M12 24V12M36 24V12M19 15a7 7 0 0 1 10 0M16 10a12 12 0 0 1 16 0"/></symbol>
+  <symbol id="i-ap" viewBox="0 0 48 40"><ellipse cx="24" cy="30" rx="16" ry="6"/><path d="M19 18a7 7 0 0 1 10 0M14 13a14 14 0 0 1 20 0M9 8a21 21 0 0 1 30 0"/></symbol>
+  <symbol id="i-nic" viewBox="0 0 48 40"><path d="M6 5v30M6 9h36v18H6M14 27v6M20 27v6M26 27v6M32 27v6"/><rect x="28" y="13" width="9" height="8"/></symbol>
+  <symbol id="i-modem" viewBox="0 0 48 40"><rect x="4" y="12" width="40" height="18" rx="3"/><path d="M10 21c2-6 4-6 6 0s4 6 6 0M28 24v-6h4v6h4v-6"/></symbol>
+  <symbol id="i-web" viewBox="0 0 48 40"><rect x="12" y="2" width="24" height="36" rx="3"/><path d="M17 10h14M17 17h14M24 30h.01"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#tong-quan">Ôn thi MMT</a>
+  <nav class="tabs" aria-label="Các phần ôn tập">
+    <a href="#tong-quan">Tổng quan</a>
+    <a href="#cau-1" class="c1">Câu 1</a>
+    <a href="#cau-2" class="c2">Câu 2</a>
+    <a href="#cau-3" class="c3">Câu 3</a>
+    <a href="#cau-4" class="c4">Câu 4</a>
+    <a href="#luyen-de">Luyện đề</a>
+    <a href="#mo-rong">Mở rộng</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- TỔNG QUAN -->
+<section class="view" id="v-tong-quan">
+  <div class="band intro">
+    <h1>Ôn thi Nhập môn mạng máy tính</h1>
+    <p>Đề có 4 câu. Câu 4 chia mạng con chiếm khoảng 5–6 điểm, nên hãy dành nhiều thời gian nhất cho nó.</p>
+    <a class="btn" id="next-go" href="#cau-4">Bắt đầu</a>
+  </div>
+  <div class="cable" id="cable">
+    <svg aria-hidden="true"></svg>
+    <div class="rows" id="rows"></div>
+  </div>
+  <div class="band">
+    <h2>Thầy dặn thêm</h2>
+    <div class="told">
+      <div><h3>So sánh phân lớp A, B, C với CIDR</h3><p>Kiến thức mở rộng. Thử một địa chỉ để thấy hai cơ chế cho ra hai kết luận khác nhau.</p><div class="ctl"><button class="btn" data-go="cidr">Xem và thử</button><button class="btn ghost" data-go="es-e4j">Viết bài so sánh</button></div></div>
+      <div><h3>203.162.10.0/22 là địa chỉ gì, chia thành 7 mạng con</h3><p>Bài tập củng cố. Có một cái bẫy ở octet cuối bằng 0, hãy tự làm trước khi mở lời giải.</p><div class="ctl"><button class="btn" data-go="es-e4k">Làm bài này</button><button class="btn ghost" data-go="drill" data-drill="super">Luyện dạng này</button></div></div>
+    </div>
+  </div>
+  <div class="band soft">
+    <h2>Đề các năm đã hỏi gì</h2>
+    <p class="lead">Tổng hợp từ 5 đề cuối kỳ bạn có. Bấm tên phần để tới chỗ học. Đề năm nay đổi thứ tự câu, nhưng nội dung hỏi khá lặp lại.</p>
+    <table class="stack asked" id="asked"><thead><tr></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="band">
+    <h2>Đi theo thứ tự này sẽ dễ vào nhất</h2>
+    <ol class="path">
+      <li><b>Câu 1 trước.</b> Hiểu các tầng thì dịch vụ và thiết bị chỉ còn là đặt đúng chỗ.</li>
+      <li><b>Câu 3 và câu 2.</b> Mỗi thiết bị gắn với một tầng, mỗi dịch vụ gắn với một tình huống.</li>
+      <li><b>Câu 4 mỗi ngày một ít.</b> Đây là kỹ năng tính, làm đều vài bài mỗi ngày tốt hơn dồn một buổi.</li>
+      <li><b>Cuối cùng làm đề.</b> Viết ra giấy, bấm giờ, rồi tự chấm.</li>
+    </ol>
+  </div>
+  <div class="band soft">
+    <h2>Những chỗ trong tài liệu cần cẩn thận</h2>
+    <p class="lead">Khi đối chiếu slide và tài liệu của bạn với chuẩn hiện hành, có mấy chỗ nên biết trước để không học nhầm.</p>
+    <table class="stack" id="errata"><thead><tr><th>Ở đâu</th><th>Đang ghi</th><th>Nên hiểu là</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="band">
+    <h2>Khi viết bài thi</h2>
+    <ul class="plain">
+      <li>Chữ sạch, hạn chế bôi xoá. Nháp phần tính nhị phân ra giấy riêng trước.</li>
+      <li>Câu so sánh nên kẻ bảng. Câu chia mạng luôn ghi công thức, rồi mới tới bảng kết quả.</li>
+      <li>Câu hỏi "có chia được không": viết kết luận trước, phép cộng các khối ngay sau, rồi tới giải pháp.</li>
+    </ul>
+    <p class="small">Tiến độ lưu trong trình duyệt của máy này. <button class="link" id="reset">Xoá tiến độ</button></p>
+  </div>
+</section>
+
+<!-- CÂU 1 -->
+<section class="view c1" id="v-cau-1" hidden>
+  <div class="band head"><div><h1>Câu 1. Mô hình OSI và TCP/IP</h1><p>Kiến thức chương 3. Điểm mấu chốt: mỗi tầng thêm một phần thông tin khi gửi, và tầng cùng tên bên kia gỡ đúng phần đó khi nhận.</p></div><div class="todo" data-todo="1"></div></div>
+  <div class="band" id="enc">
+    <h2>Xem dữ liệu đi qua 7 tầng</h2>
+    <p class="lead">Bấm Phát để xem như video, hoặc bấm từng bước. Để ý khung dữ liệu dài ra rồi ngắn lại.</p>
+    <div id="enc-p"></div>
+  </div>
+  <div class="band soft" id="layers">
+    <h2>Bấm vào từng tầng để hiểu nó làm gì</h2>
+    <div class="osi"><div class="stackl" id="osi-l"></div><div class="card" id="osi-d" aria-live="polite"></div></div>
+    <p class="tip"><b>Câu nhớ thứ tự</b> từ tầng 7 xuống tầng 1: "<b>A</b>nh <b>P</b>hải <b>S</b>ống <b>T</b>ốt, <b>N</b>ên <b>Đ</b>ừng <b>P</b>há", ứng với Application, Presentation, Session, Transport, Network, Data Link, Physical.</p>
+  </div>
+  <div class="band">
+    <h2>OSI 7 tầng gộp thành TCP/IP 4 lớp</h2>
+    <div class="map" id="map"></div>
+  </div>
+  <div class="band soft" id="tcp">
+    <h2>TCP và UDP khác nhau thế nào khi mất gói</h2>
+    <div class="seg" id="tcp-s"></div>
+    <div id="tcp-p"></div>
+  </div>
+  <div class="band" id="proto">
+    <h2>Giao thức là gì, và vì sao TCP/IP thắng</h2>
+    <p><b>Giao thức</b> là tập hợp quy tắc về cấu trúc dữ liệu và cách truyền nhận mà các máy cùng tuân theo. Giống như hai người phải nói cùng một thứ tiếng.</p>
+    <div id="proto-t"></div>
+    <p class="tip"><b>RIP</b> cũng có trong slide chương 3: đó là giao thức định tuyến động, để các router tự báo cho nhau biết đường tới từng mạng. Cách cấu hình có ở phần Mở rộng.</p>
+  </div>
+  <div class="band" id="sort">
+    <h2>Giao thức này thuộc lớp nào?</h2>
+    <div class="game" id="sort-g"></div>
+  </div>
+  <div class="band soft" data-quiz="1"></div>
+  <div class="band" data-essay="1"></div>
+  <div class="band soft" data-video="1"></div>
+</section>
+
+<!-- CÂU 2 -->
+<section class="view c2" id="v-cau-2" hidden>
+  <div class="band head"><div><h1>Câu 2. Dịch vụ mạng</h1><p>Với mỗi dịch vụ, hãy trả lời được ba câu: nó giải quyết việc gì, hoạt động ra sao, và nếu hỏng thì người dùng thấy gì.</p></div><div class="todo" data-todo="2"></div></div>
+  <div class="band" id="svc">
+    <h2>Xem các dịch vụ trò chuyện với nhau</h2>
+    <p class="lead">Nên bắt đầu bằng "Mở một trang web" để thấy toàn cảnh, rồi xem riêng từng dịch vụ.</p>
+    <div class="seg" id="svc-s"></div>
+    <div id="svc-p"></div>
+  </div>
+  <div class="band soft" id="svc-t">
+    <h2>Bảng nhớ nhanh</h2>
+    <table class="stack" id="svc-table"><thead><tr><th>Dịch vụ</th><th>Để làm gì</th><th>Cổng</th><th>Dấu hiệu khi hỏng</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="band" id="names">
+    <h2>Ba cách gọi tên một máy: MAC, IP, tên miền</h2>
+    <table class="stack"><thead><tr><th>Tiêu chí</th><th>Địa chỉ MAC</th><th>Địa chỉ IP</th><th>Tên miền</th></tr></thead><tbody>
+      <tr><td>Giống như</td><td>Số căn cước, theo người suốt đời</td><td>Địa chỉ nhà, chuyển nhà thì đổi</td><td>Tên trong danh bạ</td></tr>
+      <tr><td>Ví dụ</td><td>00-1A-2B-3C-4D-5E (48 bit)</td><td>192.168.1.10 (32 bit)</td><td>www.example.com</td></tr>
+      <tr><td>Ai gán</td><td>Nhà sản xuất card mạng</td><td>Người quản trị hoặc DHCP</td><td>Chủ tên miền đăng ký</td></tr>
+      <tr><td>Dùng ở đâu</td><td>Trong một mạng LAN</td><td>Qua nhiều mạng</td><td>Cho con người dễ nhớ</td></tr></tbody></table>
+    <p class="tip"><b>DNS</b> đổi tên miền thành IP. <b>ARP</b> tìm MAC từ IP. <b>DHCP</b> cấp IP cho máy.</p>
+  </div>
+  <div class="band">
+    <h2>Nghĩ sâu hơn</h2>
+    <div class="think">
+      <details><summary>Vì sao DNS thường dùng UDP mà không dùng TCP?</summary><p>Câu hỏi và câu trả lời DNS thường rất ngắn, gói gọn trong một lượt đi và về. Nếu dùng TCP thì riêng bắt tay đã tốn thêm một lượt. Mất gói thì hỏi lại. Khi câu trả lời quá dài, hoặc khi đồng bộ dữ liệu giữa các DNS server, người ta dùng TCP cổng 53.</p></details>
+      <details><summary>Hai DHCP server cùng nằm trong một mạng thì có sao không?</summary><p>Máy mới có thể nhận nhiều Offer và chọn một, thường là gói tới trước. Nếu hai server cấp hai dải không trùng nhau và cùng gateway đúng thì vẫn ổn. Nếu một server là do ai đó cắm nhầm router Wifi, máy có thể nhận sai gateway và mất mạng.</p></details>
+      <details><summary>Có IP rồi, vì sao vẫn cần tên miền?</summary><p>Ngoài việc dễ nhớ, tên miền tách tên khỏi vị trí. Trang web chuyển sang máy chủ khác có IP khác thì chỉ cần sửa bản ghi DNS, người dùng không phải biết gì.</p></details>
+    </div>
+  </div>
+  <div class="band soft" data-quiz="2"></div>
+  <div class="band" data-essay="2"></div>
+  <div class="band soft" data-video="2"></div>
+</section>
+
+<!-- CÂU 3 -->
+<section class="view c3" id="v-cau-3" hidden>
+  <div class="band head"><div><h1>Câu 3. Thiết bị mạng</h1><p>Hỏi một câu là phân biệt được hết: thiết bị này đọc địa chỉ gì để quyết định gửi đi đâu?</p></div><div class="todo" data-todo="3"></div></div>
+  <div class="band" id="devx">
+    <h2>Từng thiết bị là gì?</h2>
+    <p class="lead">Chọn một thiết bị để xem định nghĩa, cách hoạt động, ví dụ thực tế và đề năm nào đã hỏi. Router ra trong cả 5 đề cũ, dưới nhiều dạng.</p>
+    <div class="osi"><div class="stackl devl" id="dx-l"></div><div class="card" id="dx-d" aria-live="polite"></div></div>
+  </div>
+  <div class="band" id="dev">
+    <h2>Gửi thử và xem ai nhận được</h2>
+    <div class="seg" id="dev-s"></div>
+    <div class="sim">
+      <div>
+        <div class="net" id="dev-n"></div>
+        <div class="ctl" id="dev-c"></div>
+      </div>
+      <div class="side" id="dev-side" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="band soft">
+    <h2>Bảng so sánh</h2>
+    <table class="stack" id="dev-table"><thead><tr><th>Thiết bị</th><th>Tầng OSI</th><th>Dựa vào</th><th>Cách chuyển</th><th>Miền đụng độ</th><th>Miền quảng bá</th></tr></thead><tbody></tbody></table>
+    <p class="small"><b>Miền đụng độ:</b> nhóm thiết bị phải thay phiên nhau truyền. <b>Miền quảng bá:</b> nhóm thiết bị cùng nhận được một gói quảng bá. Khi chạy song công (full-duplex), switch không còn xảy ra đụng độ.</p>
+    <p class="tip"><b>Nhớ nhanh:</b> hub là repeater nhiều cổng, switch là bridge nhiều cổng. Gateway chuyển giao thức khác với default gateway, vốn chỉ là IP cổng router.</p>
+  </div>
+  <div class="band">
+    <h2>Nghĩ sâu hơn</h2>
+    <div class="think">
+      <details><summary>Router cứng và router mềm khác nhau ở đâu?</summary><p>Router cứng là thiết bị chuyên dụng, nhanh và ổn định, chi phí cao hơn. Router mềm là máy tính thường chạy phần mềm định tuyến, rẻ và linh hoạt, hợp với phòng thực hành. Dùng máy tính làm router thì cần ít nhất 2 card mạng, mỗi mạng một card.</p></details>
+      <details><summary>Switch đã gửi đúng máy, vậy còn cần chia mạng con để làm gì?</summary><p>Switch vẫn chuyển gói quảng bá tới mọi máy. Mạng càng đông thì quảng bá (ARP, DHCP) càng nhiều, và một máy có sự cố ảnh hưởng tới cả mạng. Chia mạng con rồi nối qua router sẽ giới hạn quảng bá trong từng phòng, đồng thời đặt được chính sách bảo mật riêng.</p></details>
+      <details><summary>Router Wifi ở nhà thật ra là mấy thiết bị?</summary><p>Thường là bốn chức năng trong một hộp: router nối ra Internet, switch vài cổng LAN, Access Point phát sóng, và một tường lửa đơn giản. Nó còn kiêm DHCP server và NAT. Vì vậy câu hỏi so sánh với Access Point chính là hỏi phần nào có thêm.</p></details>
+    </div>
+  </div>
+  <div class="band soft" data-quiz="3"></div>
+  <div class="band" data-essay="3"></div>
+  <div class="band soft" data-video="3"></div>
+</section>
+
+<!-- CÂU 4 -->
+<section class="view c4" id="v-cau-4" hidden>
+  <div class="band head"><div><h1>Câu 4. Chia mạng con</h1><p>Phần nặng điểm nhất. Địa chỉ IP là 32 bit, subnet mask chỉ ra bit nào thuộc phần mạng. Chia mạng con là mượn bit của phần host cho phần mạng.</p></div><div class="todo" data-todo="4"></div></div>
+  <div class="band" id="bits">
+    <h2>Soi địa chỉ IP tới từng bit</h2>
+    <p class="lead">Kéo thanh prefix hoặc bấm vào từng bit để đổi 0 và 1. Mọi kết quả bên dưới đổi theo ngay.</p>
+    <div class="fields">
+      <label>Địa chỉ IP<input id="bx-ip" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <label class="grow"><span>Prefix <b id="bx-pv"></b></span><input id="bx-p" type="range" min="8" max="30" step="1"></label>
+    </div>
+    <p class="err" id="bx-e" role="alert"></p>
+    <div class="octs" id="bx-o"></div>
+    <p class="key"><span class="k n">Bit mạng theo lớp</span><span class="k b">Bit mượn</span><span class="k h">Bit host</span></p>
+    <div class="two"><div id="bx-r"></div><div id="bx-s"></div></div>
+    <h3 id="bx-bt"></h3>
+    <div class="blocks" id="bx-b"></div>
+  </div>
+  <div class="band" id="cls">
+    <h2>Địa chỉ này thuộc lớp nào?</h2>
+    <p class="lead">Cả 5 đề cũ đều hỏi câu này. Nhìn octet đầu là biết lớp, vì lớp do các bit đầu quyết định.</p>
+    <table class="stack" id="cls-t"><thead><tr><th>Lớp</th><th>Bit đầu</th><th>Octet đầu</th><th>Mask mặc định</th><th>Số mạng</th><th>Host mỗi mạng</th><th>Dải dùng riêng</th></tr></thead><tbody></tbody></table>
+    <p class="small">127.x.x.x không thuộc phần dùng được của lớp A: cả dải dành cho loopback, 127.0.0.1 là chính máy bạn. 255.255.255.255 là quảng bá cục bộ, bị router chặn lại.</p>
+    <h3>Host, địa chỉ mạng hay broadcast? Nhìn các bit host</h3>
+    <ul class="plain"><li><b>Toàn bit 0:</b> địa chỉ mạng, ví dụ 192.168.1.0/24.</li><li><b>Toàn bit 1:</b> địa chỉ broadcast, ví dụ 192.168.1.255/24.</li><li><b>Còn lại:</b> địa chỉ host, ví dụ 203.0.0.10/24.</li></ul>
+    <p class="tip"><b>Mẫu câu trả lời:</b> "Octet đầu là 203, nằm trong khoảng 192 đến 223 (ba bit đầu là 110) nên thuộc lớp C. Với /24, phần host là octet cuối bằng 10, không toàn bit 0 cũng không toàn bit 1, nên đây là địa chỉ của host."</p>
+  </div>
+  <div class="band" id="cidr">
+    <h2>Phân lớp truyền thống và CIDR</h2>
+    <p class="lead">Phần mở rộng thầy dặn. Phân lớp đọc các bit đầu để đoán ranh giới. CIDR thì ghi thẳng ranh giới bằng prefix. Chọn hoặc nhập một địa chỉ để so sánh.</p>
+    <div class="seg" id="cd-s"></div>
+    <div class="fields"><label>Địa chỉ kèm prefix<input id="cd-ip" autocomplete="off" spellcheck="false"></label></div>
+    <p class="err" id="cd-e" role="alert"></p>
+    <div id="cd-r" aria-live="polite"></div>
+    <h3>Bảng so sánh để viết bài</h3>
+    <div id="cd-t"></div>
+    <div class="think">
+      <details><summary>Gộp mạng giúp bảng định tuyến nhỏ đi thế nào?</summary><p>Bốn mạng 203.162.8.0/24, 203.162.9.0/24, 203.162.10.0/24 và 203.162.11.0/24 có 22 bit đầu giống hệt nhau. Thay vì ghi bốn dòng, router ở xa chỉ cần một dòng 203.162.8.0/22. Đây gọi là gộp tuyến (route aggregation).</p></details>
+      <details><summary>Gói tin khớp nhiều dòng thì router chọn dòng nào?</summary><p>Chọn dòng có prefix dài nhất. Giả sử bảng có 0.0.0.0/0, 203.162.8.0/22 và 203.162.10.0/24. Gói tới 203.162.10.5 khớp cả ba, router chọn /24 vì cụ thể nhất. Gói tới 203.162.9.5 chỉ khớp hai dòng đầu, router chọn /22.</p></details>
+      <details><summary>Đã có CIDR, sao đề vẫn hỏi lớp A, B, C?</summary><p>Lớp vẫn hữu ích để biết mask mặc định khi đề không ghi prefix, và để biết các dải dùng riêng. Nhưng để tìm địa chỉ mạng thì luôn dùng prefix đề cho, không dùng lớp.</p></details>
+    </div>
+  </div>
+  <div class="band soft" id="pocket">
+    <h2>Bảng bỏ túi cho octet cuối</h2>
+    <table class="pocket" id="pk"><thead><tr><th>Prefix</th><th>Mask cuối</th><th>Bước nhảy</th><th>Số host</th></tr></thead><tbody></tbody></table>
+    <p class="small">Chỉ cần nhớ cột bước nhảy: 256, 128, 64, 32, 16, 8, 4. Mask cuối = 256 − bước nhảy. Số host = bước nhảy − 2.</p>
+    <p class="small"><b>Prefix nhỏ hơn /24</b> thì dùng lại đúng các bước nhảy này ở octet thứ ba: /23 nhảy 2, /22 nhảy 4, /21 nhảy 8, /20 nhảy 16. Lúc đó số host tính bằng 2^(32 − prefix) − 2.</p>
+  </div>
+  <div class="band" id="even">
+    <h2>Chia đều thành nhiều mạng con</h2>
+    <div class="fields">
+      <label>Mạng gốc<input id="ev-ip" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <label>Prefix gốc<select id="ev-p"></select></label>
+      <label>Số mạng con cần<input id="ev-n" type="number" min="2" max="64" inputmode="numeric"></label>
+    </div>
+    <div id="ev-r"></div>
+  </div>
+  <div class="band soft" id="vlsm">
+    <h2>Có chia được hay không?</h2>
+    <p class="lead">Đúng dạng câu hỏi trong đề. Chọn một đề cũ, đoán trước trong đầu, rồi xem kết quả. Bạn cũng có thể sửa số máy tuỳ ý.</p>
+    <div class="seg" id="vl-ps"></div>
+    <div class="fields">
+      <label>Dải được cấp<input id="vl-ip" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <label>Prefix<select id="vl-p"></select></label>
+      <label>Số đường nối giữa các router<input id="vl-l" type="number" min="0" max="12" inputmode="numeric"></label>
+    </div>
+    <div class="rooms" id="vl-rooms"></div>
+    <div class="ctl"><button class="btn ghost" id="vl-add">Thêm phòng</button><label class="chk"><input type="checkbox" id="vl-g">Tính thêm 1 địa chỉ gateway cho mỗi phòng</label></div>
+    <div id="vl-r" aria-live="polite"></div>
+  </div>
+  <div class="band" id="drill">
+    <h2>Luyện tính, chấm ngay</h2>
+    <p class="lead">Đề mới mỗi lần, không giới hạn. Nếu bí, bấm Gợi ý để xem từng bước thay vì xem luôn lời giải.</p>
+    <div class="seg" id="dr-s"></div>
+    <div class="game" id="dr-g"></div>
+  </div>
+  <div class="band soft">
+    <h2>Nghĩ sâu hơn</h2>
+    <div class="think">
+      <details><summary>Vì sao luôn trừ 2 khi tính số host?</summary><p>Mỗi mạng có hai địa chỉ không gán cho máy được. Toàn bit host bằng 0 là tên của chính mạng đó, toàn bit host bằng 1 là địa chỉ quảng bá của mạng.</p></details>
+      <details><summary>200 máy, dải /24 có 254 host, sao vẫn không chia được?</summary><p>Vì khối địa chỉ chỉ có thể là 4, 8, 16, 32, 64, 128, 256. Phòng 130 máy buộc phải lấy khối 256, bỏ trống hơn một trăm địa chỉ. Tổng cần so sánh là tổng kích thước khối, không phải tổng số máy.</p></details>
+      <details><summary>Vì sao khối 64 không được bắt đầu ở .32?</summary><p>Với /26, 6 bit cuối phải bằng 0 ở địa chỉ mạng. Số 32 là 0010 0000, có một bit 1 nằm trong 6 bit đó, nên .32 chỉ là một host trong mạng .0/26. Khối luôn bắt đầu ở bội số của kích thước khối.</p></details>
+      <details><summary>Quy tắc 2ⁿ hay 2ⁿ − 2 mạng con?</summary><p>Ngày xưa người ta bỏ mạng con đầu và cuối để tránh nhầm với mạng gốc. Từ khi dùng định tuyến không phân lớp (CIDR), thiết bị hiểu được mask nên dùng cả 2ⁿ. Slide môn này có chỗ còn ghi 2ⁿ − 2, vì vậy khi thi nên ghi rõ bạn đang dùng cách nào.</p></details>
+    </div>
+  </div>
+  <div class="band" data-quiz="4"></div>
+  <div class="band soft" data-essay="4"></div>
+  <div class="band" data-video="4"></div>
+</section>
+
+<!-- LUYỆN ĐỀ -->
+<section class="view" id="v-luyen-de" hidden>
+  <div class="band head plainhead"><div><h1>Luyện đề</h1><p>Viết ra giấy như thi thật, hết giờ mới mở lời giải. Điểm ở đây do bạn tự chấm theo các ý chính, không phải barem chính thức của khoa.</p></div>
+    <div class="timer"><output id="tm">90:00</output><div class="ctl"><button class="btn" id="tm-go">Bấm giờ</button><button class="btn ghost" id="tm-re">Đặt lại</button></div></div></div>
+  <div class="band">
+    <div class="seg" id="ex-s"></div>
+    <div id="ex-q"></div>
+  </div>
+</section>
+
+<!-- MỞ RỘNG -->
+<section class="view" id="v-mo-rong" hidden>
+  <div class="band head plainhead"><div><h1>Mở rộng</h1><p>Nội dung bài 1, bài 2 và phần thực hành. Cấu trúc đề lý thuyết không nhắc tới các phần này, nên hãy học khi bốn câu chính đã vững.</p></div>
+    <div class="ctl"><button class="btn ghost" data-go="topo">Kiểu nối mạng</button><button class="btn ghost" data-go="media">Cáp và sóng</button><button class="btn ghost" data-go="lab">Lệnh cấu hình</button><button class="btn ghost" data-go="essay-5">Đề giữa kỳ</button></div></div>
+  <div class="band" id="kinds">
+    <h2>Mạng máy tính và cách phân loại</h2>
+    <p><b>Mạng máy tính</b> là hai hay nhiều máy tính, thiết bị kết nối với nhau theo một phương thức nào đó để trao đổi dữ liệu. Lợi ích chính: dùng chung dữ liệu và thiết bị, liên lạc nhanh, tăng độ tin cậy, giảm chi phí.</p>
+    <table class="stack"><thead><tr><th>Theo địa lý</th><th>Phạm vi</th><th>Ví dụ</th></tr></thead><tbody>
+      <tr><td>LAN</td><td>Vài trăm mét, trong một toà nhà hay khuôn viên, tốc độ cao</td><td>Phòng thực hành, mạng gia đình</td></tr>
+      <tr><td>MAN</td><td>Trong một thành phố</td><td>Mạng nối các cơ sở của một trường trong thành phố</td></tr>
+      <tr><td>WAN</td><td>Trong một nước hoặc giữa các nước cùng châu lục</td><td>Mạng nối các chi nhánh ngân hàng</td></tr>
+      <tr><td>GAN</td><td>Giữa các châu lục</td><td>Mạng vệ tinh, cáp quang biển</td></tr></tbody></table>
+    <table class="stack"><thead><tr><th>Theo chức năng</th><th>Ngang hàng (peer-to-peer)</th><th>Khách chủ (client/server)</th></tr></thead><tbody>
+      <tr><td>Vai trò</td><td>Máy nào cũng vừa là khách vừa là chủ</td><td>Máy chủ cung cấp dịch vụ, máy khách sử dụng</td></tr>
+      <tr><td>Quản lý</td><td>Mỗi người tự quản lý máy mình</td><td>Tập trung ở máy chủ</td></tr>
+      <tr><td>Bảo mật</td><td>Thấp</td><td>Cao hơn</td></tr>
+      <tr><td>Chi phí</td><td>Rẻ, dễ cài</td><td>Tốn máy chủ và người quản trị</td></tr>
+      <tr><td>Hợp với</td><td>Mạng nhỏ, dưới khoảng 15 máy</td><td>Trường học, công ty</td></tr></tbody></table>
+    <p><b>Theo phương thức kết nối:</b> điểm-điểm (point to point) là đường truyền riêng cho từng cặp máy. Điểm-nhiều điểm (point to multipoint) là một trạm nối tới nhiều trạm.</p>
+    <p><b>Lịch sử:</b> ARPANET là mạng chuyển mạch gói đầu tiên, tiền thân của Internet (chạy từ 1969, slide ghi 1970). Thập niên 1980 PC và LAN phổ biến. Năm 1983 ARPANET chuyển hẳn sang TCP/IP, thường được xem là mốc ra đời của Internet.</p>
+  </div>
+  <div class="band" id="topo">
+    <h2>Làm hỏng một chỗ, xem ai còn mạng</h2>
+    <p class="lead">Mỗi kiểu nối có một điểm yếu riêng. Thử làm hỏng để thấy vì sao hình sao thắng.</p>
+    <div class="seg" id="tp-s"></div>
+    <div class="sim"><div><div class="net" id="tp-n"></div><div class="ctl" id="tp-c"></div></div><div class="side" id="tp-d" aria-live="polite"></div></div>
+  </div>
+  <div class="band" id="store">
+    <h2>SAN và RAID</h2>
+    <p><b>SAN</b> (Storage Area Network) là mạng riêng nối nhiều máy chủ với các thiết bị lưu trữ dùng chung. Thêm ổ đĩa không phải dừng máy chủ, và nhiều máy chủ dùng chung được một kho lưu trữ.</p>
+    <table class="stack"><thead><tr><th>Loại</th><th>Cách ghi</th><th>Số ổ tối thiểu</th><th>Dung lượng dùng được</th><th>Hỏng 1 ổ thì sao</th></tr></thead><tbody>
+      <tr><td>RAID 0</td><td>Chia nhỏ ra các ổ (striping)</td><td>2</td><td>Toàn bộ</td><td>Mất hết dữ liệu</td></tr>
+      <tr><td>RAID 1</td><td>Ghi giống nhau lên các ổ (mirroring)</td><td>2</td><td>Một nửa, với 2 ổ</td><td>Vẫn còn dữ liệu</td></tr>
+      <tr><td>RAID 5</td><td>Chia nhỏ kèm thông tin kiểm tra (parity)</td><td>3</td><td>Tổng trừ đi 1 ổ</td><td>Vẫn còn, khôi phục từ parity</td></tr></tbody></table>
+    <p class="warn">RAID giúp chạy tiếp khi hỏng ổ, nhưng không thay cho sao lưu. Xoá nhầm một tập tin thì mọi ổ đều mất.</p>
+  </div>
+  <div class="band" id="media">
+    <h2>Môi trường truyền: cáp và sóng</h2>
+    <table class="stack"><thead><tr><th>Loại</th><th>Tín hiệu</th><th>Khoảng cách</th><th>Chống nhiễu</th><th>Dùng ở đâu</th></tr></thead><tbody>
+      <tr><td>Xoắn đôi UTP</td><td>Điện</td><td>100 m</td><td>Kém nhất, chỉ nhờ xoắn dây</td><td>Hầu hết mạng LAN, đầu RJ-45</td></tr>
+      <tr><td>Xoắn đôi STP</td><td>Điện</td><td>100 m</td><td>Tốt hơn nhờ lớp bọc kim loại</td><td>Nơi nhiều máy móc gây nhiễu</td></tr>
+      <tr><td>Đồng trục</td><td>Điện</td><td>185 m (mỏng), 500 m (dày)</td><td>Khá, nhờ lưới kim loại</td><td>Mạng bus đời cũ, truyền hình cáp</td></tr>
+      <tr><td>Quang đa mode</td><td>Ánh sáng</td><td>Vài trăm mét tới khoảng 2 km</td><td>Không bị nhiễu điện từ</td><td>Trong toà nhà, trung tâm dữ liệu</td></tr>
+      <tr><td>Quang đơn mode</td><td>Ánh sáng</td><td>Hàng chục tới trên 100 km</td><td>Không bị nhiễu điện từ</td><td>Trục chính, liên tỉnh, cáp biển</td></tr>
+      <tr><td>Wi-Fi</td><td>Sóng vô tuyến 2,4, 5 và 6 GHz</td><td>Khoảng 50 đến 150 m</td><td>Dễ nhiễu, yếu khi qua tường</td><td>Mạng LAN không dây</td></tr>
+      <tr><td>Bluetooth</td><td>Sóng vô tuyến 2,4 GHz</td><td>Ngắn, thường 10 m</td><td>Dễ nhiễu</td><td>Tai nghe, chuột, bàn phím</td></tr>
+      <tr><td>Hồng ngoại</td><td>Ánh sáng hồng ngoại</td><td>Dưới 10 m</td><td>Không nhiễu điện từ, nhưng bị vật cản chặn</td><td>Điều khiển từ xa</td></tr></tbody></table>
+    <p><b>Cáp quang có 3 lớp:</b> lõi thuỷ tinh truyền ánh sáng (core), lớp phản xạ (cladding), lớp vỏ bảo vệ (coating).</p>
+    <p><b>Các loại cáp xoắn đôi:</b> Cat 3 tới 16 Mb/s, Cat 5 tới 100 Mb/s, Cat 5e tới 1 Gb/s, Cat 6 tới 10 Gb/s ở đoạn ngắn, Cat 6a tới 10 Gb/s đủ 100 m.</p>
+  </div>
+  <div class="band" id="wire">
+    <h2>Cáp thẳng hay cáp chéo?</h2>
+    <p class="lead">Quy tắc: hai thiết bị khác nhóm thì dùng cáp thẳng, cùng nhóm thì dùng cáp chéo. Nhóm một gồm máy tính, server, router. Nhóm hai gồm switch, hub.</p>
+    <div class="fields"><label>Thiết bị thứ nhất<select id="wr-a"></select></label><label>Thiết bị thứ hai<select id="wr-b"></select></label></div>
+    <div id="wr-r" aria-live="polite"></div>
+    <p class="small">Thiết bị đời mới thường có Auto-MDIX, tự nhận biết nên cắm cáp nào cũng chạy. Khi thi vẫn trả lời theo quy tắc trên.</p>
+  </div>
+  <div class="band" id="ieee">
+    <h2>Họ chuẩn IEEE 802</h2>
+    <table class="stack"><thead><tr><th>Chuẩn</th><th>Quy định về</th></tr></thead><tbody>
+      <tr><td>802.1</td><td>Kiến trúc LAN, cầu nối, VLAN (802.1Q)</td></tr><tr><td>802.3</td><td>Ethernet, mạng có dây</td></tr>
+      <tr><td>802.5</td><td>Token Ring, nay không còn dùng</td></tr><tr><td>802.11</td><td>Wi-Fi</td></tr>
+      <tr><td>802.15</td><td>Mạng cá nhân không dây, gồm Bluetooth</td></tr><tr><td>802.16</td><td>WiMAX, mạng không dây diện rộng</td></tr></tbody></table>
+  </div>
+  <div class="band" id="lab">
+    <h2>Lệnh cấu hình hay dùng trong Packet Tracer</h2>
+    <p class="lead">Tên cổng như g0/0 tuỳ loại thiết bị, hãy xem bằng <span class="mono">show ip interface brief</span>.</p>
+    <div class="think">
+      <details open><summary>Đặt IP cho cổng router</summary><pre class="cli">Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# interface g0/0
+R1(config-if)# ip address 192.168.1.1 255.255.255.0
+R1(config-if)# no shutdown</pre><p>Quên <span class="mono">no shutdown</span> là lỗi hay gặp nhất: cổng router Cisco mặc định bị tắt.</p></details>
+      <details><summary>Định tuyến tĩnh và default route</summary><pre class="cli">R1(config)# ip route 192.168.2.0 255.255.255.0 172.16.1.2
+R1(config)# ip route 0.0.0.0 0.0.0.0 172.16.1.2</pre><p>Cú pháp: mạng cần tới, mask của mạng đó, IP của router kế tiếp. Dòng thứ hai là default route: mọi đích không có trong bảng đều đi hướng này.</p></details>
+      <details><summary>Định tuyến động RIP</summary><pre class="cli">R1(config)# router rip
+R1(config-router)# version 2
+R1(config-router)# no auto-summary
+R1(config-router)# network 192.168.1.0
+R1(config-router)# network 172.16.0.0</pre><p>Khai báo các mạng <b>nối trực tiếp</b> với router, không khai báo mạng ở xa. RIP chọn đường ít chặng nhất, tối đa 15 chặng.</p></details>
+      <details><summary>Định tuyến động OSPF</summary><pre class="cli">R1(config)# router ospf 1
+R1(config-router)# network 192.168.1.0 0.0.0.255 area 0
+R1(config-router)# network 172.16.1.0 0.0.0.3 area 0</pre><p>OSPF dùng wildcard mask, bằng 255.255.255.255 trừ đi subnet mask. Ví dụ /30 có mask 255.255.255.252 thì wildcard là 0.0.0.3. OSPF chọn đường theo chi phí, tính từ băng thông.</p></details>
+      <details><summary>So sánh định tuyến tĩnh, RIP và OSPF</summary><table class="stack"><thead><tr><th>Tiêu chí</th><th>Tĩnh</th><th>RIP</th><th>OSPF</th></tr></thead><tbody>
+        <tr><td>Ai nhập đường đi</td><td>Người quản trị</td><td>Router tự trao đổi</td><td>Router tự trao đổi</td></tr>
+        <tr><td>Chọn đường theo</td><td>Đường đã nhập</td><td>Số chặng</td><td>Chi phí theo băng thông</td></tr>
+        <tr><td>Khi đường bị đứt</td><td>Không tự đổi</td><td>Tự đổi, chậm</td><td>Tự đổi, nhanh</td></tr>
+        <tr><td>Hợp với</td><td>Mạng nhỏ</td><td>Mạng nhỏ và vừa</td><td>Mạng lớn</td></tr></tbody></table></details>
+      <details><summary>Router làm DHCP server, và chuyển tiếp DHCP</summary><pre class="cli">R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10
+R1(config)# ip dhcp pool PHONG1
+R1(dhcp-config)# network 192.168.1.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.1.1
+R1(dhcp-config)# dns-server 8.8.8.8</pre><p>Nếu DHCP server nằm ở mạng khác, thêm vào cổng LAN của router phía máy con:</p><pre class="cli">R2(config-if)# ip helper-address 192.168.1.5</pre></details>
+      <details><summary>Chia VLAN và định tuyến giữa các VLAN</summary><pre class="cli">Switch(config)# vlan 10
+Switch(config-vlan)# name KETOAN
+Switch(config)# interface range f0/1-10
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 10
+Switch(config)# interface g0/1
+Switch(config-if)# switchport mode trunk</pre><p>Mỗi VLAN là một mạng riêng, nên hai VLAN muốn liên lạc phải qua router:</p><pre class="cli">R1(config)# interface g0/0
+R1(config-if)# no shutdown
+R1(config)# interface g0/0.10
+R1(config-subif)# encapsulation dot1Q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0</pre><p>VTP giúp đồng bộ danh sách VLAN giữa các switch: một switch ở chế độ server, các switch khác ở chế độ client, cùng domain và password.</p></details>
+      <details><summary>NAT cho cả mạng ra Internet</summary><pre class="cli">R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+R1(config)# interface g0/0
+R1(config-if)# ip nat inside
+R1(config)# interface g0/1
+R1(config-if)# ip nat outside</pre><p>Từ khoá <span class="mono">overload</span> cho phép nhiều máy dùng chung một địa chỉ công cộng, phân biệt nhau bằng số cổng.</p></details>
+      <details><summary>Lệnh kiểm tra</summary><table class="stack"><thead><tr><th>Lệnh</th><th>Để xem</th></tr></thead><tbody>
+        <tr><td>show ip interface brief</td><td>IP và trạng thái các cổng</td></tr><tr><td>show ip route</td><td>Bảng định tuyến. C là nối trực tiếp, S là tĩnh, R là RIP, O là OSPF</td></tr>
+        <tr><td>show running-config</td><td>Cấu hình đang chạy</td></tr><tr><td>show mac address-table</td><td>Bảng MAC của switch</td></tr><tr><td>show vlan brief</td><td>Danh sách VLAN</td></tr></tbody></table></details>
+    </div>
+  </div>
+  <div class="band" id="diag">
+    <h2>Mất mạng thì kiểm tra từ đâu?</h2>
+    <p class="lead">Đi từ gần ra xa. Bước nào hỏng đầu tiên thì lỗi nằm ở đó.</p>
+    <table class="stack"><thead><tr><th>Bước</th><th>Lệnh trên Windows</th><th>Nếu hỏng thì xem lại</th></tr></thead><tbody>
+      <tr><td>1. Có IP chưa</td><td>ipconfig /all</td><td>Thấy 169.254.x.x là không xin được IP từ DHCP</td></tr>
+      <tr><td>2. TCP/IP trên máy</td><td>ping 127.0.0.1</td><td>Phần mềm mạng của máy</td></tr>
+      <tr><td>3. Tới gateway</td><td>ping IP của gateway</td><td>Dây, switch, hoặc sai IP và mask</td></tr>
+      <tr><td>4. Ra Internet</td><td>ping 8.8.8.8</td><td>Router, đường truyền của nhà cung cấp</td></tr>
+      <tr><td>5. Phân giải tên</td><td>nslookup www.example.com</td><td>Cấu hình DNS</td></tr></tbody></table>
+    <h3>Soi gói tin bằng Wireshark</h3>
+    <table class="stack"><thead><tr><th>Bộ lọc</th><th>Dùng để xem</th></tr></thead><tbody>
+      <tr><td>arp</td><td>Hỏi và trả lời địa chỉ MAC</td></tr><tr><td>dhcp</td><td>Bốn bước Discover, Offer, Request, ACK</td></tr>
+      <tr><td>dns</td><td>Truy vấn tên miền, chạy trên UDP cổng 53. Header UDP có 4 trường: cổng nguồn, cổng đích, độ dài, checksum</td></tr>
+      <tr><td>tcp.flags.syn == 1</td><td>Hai gói đầu của bắt tay ba bước: SYN, rồi SYN kèm ACK</td></tr></tbody></table>
+  </div>
+  <div class="band" id="win">
+    <h2>Windows Server và mạng diện rộng</h2>
+    <div class="think">
+      <details><summary>Workgroup và Domain khác nhau thế nào?</summary><p>Workgroup là mô hình ngang hàng: tài khoản nằm riêng trên từng máy. Domain là mô hình khách chủ: tài khoản lưu tập trung ở Active Directory trên máy chủ điều khiển miền (Domain Controller), người dùng đăng nhập một tài khoản trên mọi máy trong miền.</p></details>
+      <details><summary>Quyền chia sẻ và quyền NTFS</summary><p>Quyền chia sẻ (Read, Change, Full Control) chỉ áp dụng khi truy cập qua mạng. Quyền NTFS áp dụng cả khi ngồi trực tiếp tại máy. Khi vào qua mạng, quyền thực tế là quyền chặt hơn trong hai loại. Nên cấp quyền cho nhóm thay vì từng người.</p></details>
+      <details><summary>Các dịch vụ thường cài trên Windows Server</summary><p>IIS (web server), DHCP (cấp IP), DNS (phân giải tên), RAS (truy cập mạng từ xa), Terminal Services, nay gọi là Remote Desktop Services (dùng màn hình máy chủ từ xa).</p></details>
+      <details><summary>Frame Relay, ADSL và 3G là gì?</summary><p>Frame Relay là công nghệ chuyển mạch gói cho WAN, nay ít dùng. ADSL đưa Internet qua đường dây điện thoại, tốc độ tải xuống cao hơn tải lên, nay phần lớn đã thay bằng cáp quang. 3G là thế hệ thứ ba của mạng di động, đã có 4G và 5G kế tiếp.</p></details>
+    </div>
+  </div>
+  <div class="band" data-essay="5"></div>
+</section>
+
+</main>
+<footer class="band foot">Nội dung bám theo slide bài 1 đến 5, file "Bài tập IP Update", tài liệu thực hành, dặn dò của thầy và các đề cũ của học phần COMP1015. Video thuộc về các kênh YouTube được ghi tên.</footer>
+
+<script src="net.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

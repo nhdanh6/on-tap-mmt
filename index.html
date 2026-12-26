@@ -59,7 +59,7 @@
   </div>
   <div class="band soft">
     <h2>Đề các năm đã hỏi gì</h2>
-    <p class="lead">Tổng hợp từ 5 đề cuối kỳ bạn có. Bấm tên phần để tới chỗ học. Đề năm nay đổi thứ tự câu, nhưng nội dung hỏi khá lặp lại.</p>
+    <p class="lead">Tổng hợp từ 5 đề cuối kỳ. Bấm tên phần để tới chỗ học.</p>
     <table class="stack asked" id="asked"><thead><tr></tr></thead><tbody></tbody></table>
   </div>
   <div class="band">
@@ -73,8 +73,7 @@
   </div>
   <div class="band soft">
     <h2>Những chỗ trong tài liệu cần cẩn thận</h2>
-    <p class="lead">Khi đối chiếu slide và tài liệu của bạn với chuẩn hiện hành, có mấy chỗ nên biết trước để không học nhầm.</p>
-    <table class="stack" id="errata"><thead><tr><th>Ở đâu</th><th>Đang ghi</th><th>Nên hiểu là</th></tr></thead><tbody></tbody></table>
+    <div class="think"><details><summary>Các chỗ slide và tài liệu ghi chưa đúng hoặc đã cũ</summary><table class="stack" id="errata"><thead><tr><th>Ở đâu</th><th>Đang ghi</th><th>Nên hiểu là</th></tr></thead><tbody></tbody></table></details></div>
   </div>
   <div class="band">
     <h2>Khi viết bài thi</h2>
@@ -103,6 +102,7 @@
   <div class="band">
     <h2>OSI 7 tầng gộp thành TCP/IP 4 lớp</h2>
     <div class="map" id="map"></div>
+    <p class="small">Có tài liệu chia TCP/IP thành 5 lớp, vì tách lớp dưới cùng thành Data Link và Physical. Khi thi hãy theo slide: 4 lớp.</p>
   </div>
   <div class="band soft" id="tcp">
     <h2>TCP và UDP khác nhau thế nào khi mất gói</h2>
@@ -113,7 +113,7 @@
     <h2>Giao thức là gì, và vì sao TCP/IP thắng</h2>
     <p><b>Giao thức</b> là tập hợp quy tắc về cấu trúc dữ liệu và cách truyền nhận mà các máy cùng tuân theo. Giống như hai người phải nói cùng một thứ tiếng.</p>
     <div id="proto-t"></div>
-    <p class="tip"><b>RIP</b> cũng có trong slide chương 3: đó là giao thức định tuyến động, để các router tự báo cho nhau biết đường tới từng mạng. Cách cấu hình có ở phần Mở rộng.</p>
+    <p class="tip"><b>RIP</b> cũng có trong slide chương 3: giao thức định tuyến động, giúp các router tự báo cho nhau đường tới từng mạng.</p>
   </div>
   <div class="band" id="sort">
     <h2>Giao thức này thuộc lớp nào?</h2>
@@ -146,9 +146,14 @@
       <tr><td>Dùng ở đâu</td><td>Trong một mạng LAN</td><td>Qua nhiều mạng</td><td>Cho con người dễ nhớ</td></tr></tbody></table>
     <p class="tip"><b>DNS</b> đổi tên miền thành IP. <b>ARP</b> tìm MAC từ IP. <b>DHCP</b> cấp IP cho máy.</p>
   </div>
-  <div class="band">
-    <h2>Nghĩ sâu hơn</h2>
+  <div class="band" id="svc-more">
+    <h2>Hỏi sâu từng dịch vụ</h2>
     <div class="think">
+      <details><summary>Hệ thống tên miền tổ chức thế nào, có những loại DNS server nào?</summary><p>Tên miền xếp theo dạng cây, đọc từ phải sang trái. Với www.example.com: gốc (root), rồi tới <b>.com</b> (tên miền cấp cao nhất), <b>example</b> (cấp hai), <b>www</b> (tên máy hoặc tên miền con).</p>
+        <table class="stack"><thead><tr><th>Loại server</th><th>Vai trò</th></tr></thead><tbody><tr><td>Primary</td><td>Giữ dữ liệu gốc của tên miền, mọi thay đổi được sửa ở đây</td></tr><tr><td>Secondary</td><td>Giữ bản sao lấy từ Primary, để dự phòng và chia tải</td></tr><tr><td>Caching-only</td><td>Không quản lý tên miền nào, chỉ hỏi hộ và nhớ tạm kết quả để trả lời nhanh</td></tr></tbody></table>
+        <p><b>Truy vấn thuận</b> đổi tên thành IP. <b>Truy vấn ngược</b> đổi IP thành tên.</p></details>
+      <details><summary>Proxy server là gì, khác gì với firewall và NAT?</summary><p>Proxy là máy trung gian: client gửi yêu cầu cho proxy, proxy gửi thay tới server thật rồi trả kết quả về. Nhờ vậy nó lọc được nội dung, lưu đệm trang hay dùng và che IP nội bộ.</p><p>Firewall lọc gói chỉ cho qua hoặc chặn, không gửi thay. NAT đổi địa chỉ IP trong header, client không cần biết. Proxy mở hẳn một kết nối mới và hiểu giao thức ứng dụng.</p></details>
+      <details><summary>VPN là gì?</summary><p>VPN (mạng riêng ảo) tạo một đường hầm qua Internet để hai bên liên lạc như đang ở chung mạng riêng. Gói tin gốc được mã hoá rồi bọc trong gói tin mới. VPN bảo đảm ba việc: bí mật, toàn vẹn và xác thực.</p><ul><li><b>Remote access:</b> một người ở xa nối vào mạng công ty, ví dụ làm việc tại nhà.</li><li><b>Site-to-site:</b> nối hai mạng ở hai nơi, ví dụ trụ sở với chi nhánh.</li></ul></details>
       <details><summary>Vì sao DNS thường dùng UDP mà không dùng TCP?</summary><p>Câu hỏi và câu trả lời DNS thường rất ngắn, gói gọn trong một lượt đi và về. Nếu dùng TCP thì riêng bắt tay đã tốn thêm một lượt. Mất gói thì hỏi lại. Khi câu trả lời quá dài, hoặc khi đồng bộ dữ liệu giữa các DNS server, người ta dùng TCP cổng 53.</p></details>
       <details><summary>Hai DHCP server cùng nằm trong một mạng thì có sao không?</summary><p>Máy mới có thể nhận nhiều Offer và chọn một, thường là gói tới trước. Nếu hai server cấp hai dải không trùng nhau và cùng gateway đúng thì vẫn ổn. Nếu một server là do ai đó cắm nhầm router Wifi, máy có thể nhận sai gateway và mất mạng.</p></details>
       <details><summary>Có IP rồi, vì sao vẫn cần tên miền?</summary><p>Ngoài việc dễ nhớ, tên miền tách tên khỏi vị trí. Trang web chuyển sang máy chủ khác có IP khác thì chỉ cần sửa bản ghi DNS, người dùng không phải biết gì.</p></details>
@@ -164,7 +169,7 @@
   <div class="band head"><div><h1>Câu 3. Thiết bị mạng</h1><p>Hỏi một câu là phân biệt được hết: thiết bị này đọc địa chỉ gì để quyết định gửi đi đâu?</p></div><div class="todo" data-todo="3"></div></div>
   <div class="band" id="devx">
     <h2>Từng thiết bị là gì?</h2>
-    <p class="lead">Chọn một thiết bị để xem định nghĩa, cách hoạt động, ví dụ thực tế và đề năm nào đã hỏi. Router ra trong cả 5 đề cũ, dưới nhiều dạng.</p>
+    <p class="lead">Router hoặc Router Wifi ra trong cả 5 đề cũ. Bấm từng thiết bị để xem.</p>
     <div class="osi"><div class="stackl devl" id="dx-l"></div><div class="card" id="dx-d" aria-live="polite"></div></div>
   </div>
   <div class="band" id="dev">
@@ -183,14 +188,6 @@
     <table class="stack" id="dev-table"><thead><tr><th>Thiết bị</th><th>Tầng OSI</th><th>Dựa vào</th><th>Cách chuyển</th><th>Miền đụng độ</th><th>Miền quảng bá</th></tr></thead><tbody></tbody></table>
     <p class="small"><b>Miền đụng độ:</b> nhóm thiết bị phải thay phiên nhau truyền. <b>Miền quảng bá:</b> nhóm thiết bị cùng nhận được một gói quảng bá. Khi chạy song công (full-duplex), switch không còn xảy ra đụng độ.</p>
     <p class="tip"><b>Nhớ nhanh:</b> hub là repeater nhiều cổng, switch là bridge nhiều cổng. Gateway chuyển giao thức khác với default gateway, vốn chỉ là IP cổng router.</p>
-  </div>
-  <div class="band">
-    <h2>Nghĩ sâu hơn</h2>
-    <div class="think">
-      <details><summary>Router cứng và router mềm khác nhau ở đâu?</summary><p>Router cứng là thiết bị chuyên dụng, nhanh và ổn định, chi phí cao hơn. Router mềm là máy tính thường chạy phần mềm định tuyến, rẻ và linh hoạt, hợp với phòng thực hành. Dùng máy tính làm router thì cần ít nhất 2 card mạng, mỗi mạng một card.</p></details>
-      <details><summary>Switch đã gửi đúng máy, vậy còn cần chia mạng con để làm gì?</summary><p>Switch vẫn chuyển gói quảng bá tới mọi máy. Mạng càng đông thì quảng bá (ARP, DHCP) càng nhiều, và một máy có sự cố ảnh hưởng tới cả mạng. Chia mạng con rồi nối qua router sẽ giới hạn quảng bá trong từng phòng, đồng thời đặt được chính sách bảo mật riêng.</p></details>
-      <details><summary>Router Wifi ở nhà thật ra là mấy thiết bị?</summary><p>Thường là bốn chức năng trong một hộp: router nối ra Internet, switch vài cổng LAN, Access Point phát sóng, và một tường lửa đơn giản. Nó còn kiêm DHCP server và NAT. Vì vậy câu hỏi so sánh với Access Point chính là hỏi phần nào có thêm.</p></details>
-    </div>
   </div>
   <div class="band soft" data-quiz="3"></div>
   <div class="band" data-essay="3"></div>
@@ -225,7 +222,7 @@
   </div>
   <div class="band" id="cidr">
     <h2>Phân lớp truyền thống và CIDR</h2>
-    <p class="lead">Phần mở rộng thầy dặn. Phân lớp đọc các bit đầu để đoán ranh giới. CIDR thì ghi thẳng ranh giới bằng prefix. Chọn hoặc nhập một địa chỉ để so sánh.</p>
+    <p class="lead">Phân lớp nhìn các bit đầu để suy ra ranh giới mạng và host. CIDR ghi thẳng ranh giới bằng prefix. Chọn hoặc nhập một địa chỉ để so sánh.</p>
     <div class="seg" id="cd-s"></div>
     <div class="fields"><label>Địa chỉ kèm prefix<input id="cd-ip" autocomplete="off" spellcheck="false"></label></div>
     <p class="err" id="cd-e" role="alert"></p>
@@ -298,7 +295,7 @@
 
 <!-- MỞ RỘNG -->
 <section class="view" id="v-mo-rong" hidden>
-  <div class="band head plainhead"><div><h1>Mở rộng</h1><p>Nội dung bài 1, bài 2 và phần thực hành. Cấu trúc đề lý thuyết không nhắc tới các phần này, nên hãy học khi bốn câu chính đã vững.</p></div>
+  <div class="band head plainhead"><div><h1>Mở rộng</h1><p>Bài 1, bài 2 và thực hành. Không nằm trong cấu trúc đề lý thuyết, nên học khi bốn câu chính đã vững.</p></div>
     <div class="ctl"><button class="btn ghost" data-go="topo">Kiểu nối mạng</button><button class="btn ghost" data-go="media">Cáp và sóng</button><button class="btn ghost" data-go="lab">Lệnh cấu hình</button><button class="btn ghost" data-go="essay-5">Đề giữa kỳ</button></div></div>
   <div class="band" id="kinds">
     <h2>Mạng máy tính và cách phân loại</h2>
@@ -342,8 +339,13 @@
       <tr><td>Quang đơn mode</td><td>Ánh sáng</td><td>Hàng chục tới trên 100 km</td><td>Không bị nhiễu điện từ</td><td>Trục chính, liên tỉnh, cáp biển</td></tr>
       <tr><td>Wi-Fi</td><td>Sóng vô tuyến 2,4, 5 và 6 GHz</td><td>Khoảng 50 đến 150 m</td><td>Dễ nhiễu, yếu khi qua tường</td><td>Mạng LAN không dây</td></tr>
       <tr><td>Bluetooth</td><td>Sóng vô tuyến 2,4 GHz</td><td>Ngắn, thường 10 m</td><td>Dễ nhiễu</td><td>Tai nghe, chuột, bàn phím</td></tr>
+      <tr><td>3G, 4G, 5G</td><td>Sóng vô tuyến từ khoảng 700 MHz</td><td>Tới vài km hoặc hơn, tuỳ băng tần</td><td>Ít nhiễu vì dùng băng tần cấp phép</td><td>Mạng di động</td></tr>
+      <tr><td>Vi ba mặt đất</td><td>Sóng vi ba, từ 1 GHz trở lên</td><td>Hàng chục km</td><td>Bị ảnh hưởng bởi mưa, cần hai anten nhìn thẳng thấy nhau</td><td>Nối hai trạm, hai toà nhà</td></tr>
+      <tr><td>Vệ tinh</td><td>Sóng vi ba</td><td>Rất rộng, phủ nhiều nước</td><td>Bị ảnh hưởng bởi mưa, độ trễ cao với vệ tinh địa tĩnh</td><td>Truyền hình, vùng xa, tàu biển</td></tr>
       <tr><td>Hồng ngoại</td><td>Ánh sáng hồng ngoại</td><td>Dưới 10 m</td><td>Không nhiễu điện từ, nhưng bị vật cản chặn</td><td>Điều khiển từ xa</td></tr></tbody></table>
-    <p><b>Cáp quang có 3 lớp:</b> lõi thuỷ tinh truyền ánh sáng (core), lớp phản xạ (cladding), lớp vỏ bảo vệ (coating).</p>
+    <p><b>Vì sao phải xoắn dây?</b> Hai dây trong một cặp mang tín hiệu ngược nhau, xoắn lại thì nhiễu tác động lên cả hai gần như nhau và bị triệt tiêu. Nhờ đó giảm nhiễu từ ngoài và nhiễu xuyên âm (crosstalk) giữa các cặp dây.</p>
+    <p><b>Cáp quang có 3 lớp:</b> lõi truyền ánh sáng (core), lớp phản xạ (cladding), lớp vỏ bảo vệ (coating). Cladding có chiết suất thấp hơn lõi nên ánh sáng phản xạ toàn phần và được giữ lại trong lõi.</p>
+    <p><b>Đầu nối:</b> RJ-45 cho cáp xoắn đôi, BNC cho cáp đồng trục mạng LAN, SC, LC, ST cho cáp quang.</p>
     <p><b>Các loại cáp xoắn đôi:</b> Cat 3 tới 16 Mb/s, Cat 5 tới 100 Mb/s, Cat 5e tới 1 Gb/s, Cat 6 tới 10 Gb/s ở đoạn ngắn, Cat 6a tới 10 Gb/s đủ 100 m.</p>
   </div>
   <div class="band" id="wire">
@@ -356,13 +358,13 @@
   <div class="band" id="ieee">
     <h2>Họ chuẩn IEEE 802</h2>
     <table class="stack"><thead><tr><th>Chuẩn</th><th>Quy định về</th></tr></thead><tbody>
-      <tr><td>802.1</td><td>Kiến trúc LAN, cầu nối, VLAN (802.1Q)</td></tr><tr><td>802.3</td><td>Ethernet, mạng có dây</td></tr>
+      <tr><td>802.1</td><td>Kiến trúc LAN, cầu nối, VLAN (802.1Q), xác thực trước khi vào mạng (802.1X)</td></tr><tr><td>802.3</td><td>Ethernet, mạng có dây</td></tr>
       <tr><td>802.5</td><td>Token Ring, nay không còn dùng</td></tr><tr><td>802.11</td><td>Wi-Fi</td></tr>
       <tr><td>802.15</td><td>Mạng cá nhân không dây, gồm Bluetooth</td></tr><tr><td>802.16</td><td>WiMAX, mạng không dây diện rộng</td></tr></tbody></table>
   </div>
   <div class="band" id="lab">
     <h2>Lệnh cấu hình hay dùng trong Packet Tracer</h2>
-    <p class="lead">Tên cổng như g0/0 tuỳ loại thiết bị, hãy xem bằng <span class="mono">show ip interface brief</span>.</p>
+    <p class="lead">Theo đề cương, đánh giá quá trình (50%) là thi thực hành trên Packet Tracer. Tên cổng như g0/0 tuỳ loại thiết bị, hãy xem bằng <span class="mono">show ip interface brief</span>.</p>
     <div class="think">
       <details open><summary>Đặt IP cho cổng router</summary><pre class="cli">Router&gt; enable
 Router# configure terminal
@@ -385,6 +387,12 @@ R1(config-router)# network 172.16.1.0 0.0.0.3 area 0</pre><p>OSPF dùng wildcard
         <tr><td>Chọn đường theo</td><td>Đường đã nhập</td><td>Số chặng</td><td>Chi phí theo băng thông</td></tr>
         <tr><td>Khi đường bị đứt</td><td>Không tự đổi</td><td>Tự đổi, chậm</td><td>Tự đổi, nhanh</td></tr>
         <tr><td>Hợp với</td><td>Mạng nhỏ</td><td>Mạng nhỏ và vừa</td><td>Mạng lớn</td></tr></tbody></table></details>
+      <details><summary>Nối RIP, OSPF và định tuyến tĩnh với nhau (redistribute)</summary><p>Cấu hình trên router đứng giữa hai vùng, để đường đi học được ở bên này được báo sang bên kia.</p><pre class="cli">R1(config)# router rip
+R1(config-router)# redistribute ospf 1 metric 5
+R1(config-router)# exit
+R1(config)# router ospf 1
+R1(config-router)# redistribute rip subnets
+R1(config-router)# redistribute static subnets</pre><p>RIP đếm số chặng nên phải ghi <span class="mono">metric</span>. OSPF cần từ khoá <span class="mono">subnets</span> để nhận cả các mạng con.</p></details>
       <details><summary>Router làm DHCP server, và chuyển tiếp DHCP</summary><pre class="cli">R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10
 R1(config)# ip dhcp pool PHONG1
 R1(dhcp-config)# network 192.168.1.0 255.255.255.0
@@ -412,6 +420,17 @@ R1(config-if)# ip nat outside</pre><p>Từ khoá <span class="mono">overload</sp
         <tr><td>show running-config</td><td>Cấu hình đang chạy</td></tr><tr><td>show mac address-table</td><td>Bảng MAC của switch</td></tr><tr><td>show vlan brief</td><td>Danh sách VLAN</td></tr></tbody></table></details>
     </div>
   </div>
+  <div class="band" id="labq">
+    <h2>Câu hỏi thảo luận trong 5 bài Lab</h2>
+    <div class="think">
+      <details><summary>Lab 2: PC0 là 192.168.2.3, PC1 là 192.168.3.2, cùng cắm một switch. Ping được không?</summary><p>Không, nếu dùng mask mặc định 255.255.255.0. Hai máy thuộc hai mạng 192.168.2.0 và 192.168.3.0, switch tầng 2 không định tuyến được. Cần thêm router, hoặc đặt lại IP cho cùng mạng.</p></details>
+      <details><summary>Lab 2: Vì sao gửi hai frame cùng lúc thì hub lỗi, còn switch thì được?</summary><p>Mọi cổng của hub chung một miền đụng độ, hai tín hiệu cùng lúc sẽ chồng lên nhau và hỏng. Switch tách mỗi cổng thành một miền riêng và có bộ đệm, nên chuyển được nhiều frame cùng lúc.</p></details>
+      <details><summary>Lab 2: Bảng địa chỉ MAC của switch để làm gì?</summary><p>Ghi máy nào nằm ở cổng nào, học từ MAC nguồn của các frame đi vào. Nhờ bảng này, switch gửi đúng một cổng thay vì phát ra tất cả. Khi chưa có trong bảng, switch vẫn phải phát ra mọi cổng còn lại.</p></details>
+      <details><summary>Lab 3: Địa chỉ MAC trong ARP thay đổi ra sao?</summary><p>Gói hỏi (request) có MAC đích là FF-FF-FF-FF-FF-FF, tức quảng bá. Gói trả lời (reply) gửi thẳng: MAC nguồn là máy được hỏi, MAC đích là máy đã hỏi. Sau đó cả hai máy ghi địa chỉ của nhau vào bảng ARP.</p></details>
+      <details><summary>Lab 4: Số cổng trong gói DNS hỏi và trả lời khác nhau thế nào?</summary><p>Gói hỏi có cổng nguồn ngẫu nhiên (ví dụ 51515), cổng đích 53. Gói trả lời đảo lại: nguồn 53, đích 51515. IP nguồn và đích cũng đảo. Nếu DNS server nằm ngoài mạng, MAC đích của gói hỏi là MAC của default gateway.</p></details>
+      <details><summary>Lab 5: Đọc bắt tay ba bước trong Wireshark</summary><table class="stack"><thead><tr><th>Gói</th><th>Cờ</th><th>Sequence</th><th>Acknowledgment</th></tr></thead><tbody><tr><td>1. Máy gửi</td><td>SYN</td><td>0</td><td>Chưa dùng</td></tr><tr><td>2. Server</td><td>SYN, ACK</td><td>0</td><td>1</td></tr><tr><td>3. Máy gửi</td><td>ACK</td><td>1</td><td>1</td></tr></tbody></table><p>Đây là số tương đối do Wireshark tính lại cho dễ đọc. Số thật là một số ngẫu nhiên rất lớn.</p></details>
+    </div>
+  </div>
   <div class="band" id="diag">
     <h2>Mất mạng thì kiểm tra từ đâu?</h2>
     <p class="lead">Đi từ gần ra xa. Bước nào hỏng đầu tiên thì lỗi nằm ở đó.</p>
@@ -431,8 +450,8 @@ R1(config-if)# ip nat outside</pre><p>Từ khoá <span class="mono">overload</sp
     <h2>Windows Server và mạng diện rộng</h2>
     <div class="think">
       <details><summary>Workgroup và Domain khác nhau thế nào?</summary><p>Workgroup là mô hình ngang hàng: tài khoản nằm riêng trên từng máy. Domain là mô hình khách chủ: tài khoản lưu tập trung ở Active Directory trên máy chủ điều khiển miền (Domain Controller), người dùng đăng nhập một tài khoản trên mọi máy trong miền.</p></details>
-      <details><summary>Quyền chia sẻ và quyền NTFS</summary><p>Quyền chia sẻ (Read, Change, Full Control) chỉ áp dụng khi truy cập qua mạng. Quyền NTFS áp dụng cả khi ngồi trực tiếp tại máy. Khi vào qua mạng, quyền thực tế là quyền chặt hơn trong hai loại. Nên cấp quyền cho nhóm thay vì từng người.</p></details>
-      <details><summary>Các dịch vụ thường cài trên Windows Server</summary><p>IIS (web server), DHCP (cấp IP), DNS (phân giải tên), RAS (truy cập mạng từ xa), Terminal Services, nay gọi là Remote Desktop Services (dùng màn hình máy chủ từ xa).</p></details>
+      <details><summary>Quyền chia sẻ và quyền NTFS</summary><p>Quyền chia sẻ (Read, Change, Full Control) chỉ áp dụng khi truy cập qua mạng. Quyền NTFS áp dụng cả khi ngồi trực tiếp tại máy. Khi vào qua mạng, quyền thực tế là quyền chặt hơn trong hai loại.</p><table class="stack"><thead><tr><th>Quyền NTFS</th><th>Cho phép</th></tr></thead><tbody><tr><td>Read</td><td>Xem nội dung</td></tr><tr><td>List Folder Contents</td><td>Xem tên các tập tin, thư mục bên trong</td></tr><tr><td>Read &amp; Execute</td><td>Xem và chạy chương trình</td></tr><tr><td>Write</td><td>Tạo mới và ghi dữ liệu</td></tr><tr><td>Modify</td><td>Đọc, ghi, chạy và xoá</td></tr><tr><td>Full Control</td><td>Như Modify, thêm đổi quyền và chủ sở hữu</td></tr></tbody></table><p>Nên cấp quyền cho nhóm thay vì từng người, và chỉ cấp đủ dùng. Khi cùng mức, Deny thắng Allow. Riêng Allow đặt trực tiếp trên thư mục sẽ thắng Deny kế thừa từ thư mục cha.</p></details>
+      <details><summary>Các dịch vụ thường cài trên Windows Server</summary><p>IIS (web server), DHCP (cấp IP), DNS (phân giải tên), RAS (truy cập mạng từ xa), Terminal Services, nay gọi là Remote Desktop Services (dùng màn hình máy chủ từ xa), WSUS (phân phối bản cập nhật Windows trong mạng nội bộ).</p></details>
       <details><summary>Frame Relay, ADSL và 3G là gì?</summary><p>Frame Relay là công nghệ chuyển mạch gói cho WAN, nay ít dùng. ADSL đưa Internet qua đường dây điện thoại, tốc độ tải xuống cao hơn tải lên, nay phần lớn đã thay bằng cáp quang. 3G là thế hệ thứ ba của mạng di động, đã có 4G và 5G kế tiếp.</p></details>
     </div>
   </div>
@@ -440,7 +459,7 @@ R1(config-if)# ip nat outside</pre><p>Từ khoá <span class="mono">overload</sp
 </section>
 
 </main>
-<footer class="band foot">Nội dung bám theo slide bài 1 đến 5, file "Bài tập IP Update", tài liệu thực hành, dặn dò của thầy và các đề cũ của học phần COMP1015. Video thuộc về các kênh YouTube được ghi tên.</footer>
+<footer class="band foot">Nội dung bám theo slide bài 1 đến 5, file "Bài tập IP Update", tài liệu trên VLE, dặn dò của thầy và các đề cũ của học phần COMP1015. Video thuộc về các kênh YouTube được ghi tên.</footer>
 
 <script src="net.js"></script>
 <script src="data.js"></script>

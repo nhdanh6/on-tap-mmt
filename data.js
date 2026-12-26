@@ -32,7 +32,7 @@ const LAYERS = [
     q: 'Đã có địa chỉ MAC, vì sao vẫn cần địa chỉ IP?',
     a: 'Địa chỉ MAC gắn với card mạng và không cho biết máy nằm ở đâu. Địa chỉ IP có phần mạng, nên router chỉ cần nhớ đường tới từng mạng, không phải nhớ hàng tỉ máy.' },
   { n: 2, en: 'Data Link', vi: 'Liên kết dữ liệu', g: 3, pdu: 'Frame (khung)',
-    fn: 'Đóng gói dữ liệu thành frame, dùng địa chỉ MAC để chuyển trong cùng một mạng, phát hiện lỗi truyền.',
+    fn: 'Đóng gói dữ liệu thành frame, dùng địa chỉ MAC để chuyển trong cùng một mạng, phát hiện lỗi truyền. Gồm hai lớp con: LLC giao tiếp với tầng mạng ở trên, MAC điều khiển việc truy cập đường truyền.',
     ex: 'Ethernet, địa chỉ MAC, thiết bị Switch và Bridge',
     like: 'Người giao hàng chặng ngắn, chỉ lo đưa tới đúng nhà kế tiếp.',
     q: 'Tầng này phát hiện frame bị lỗi thì làm gì?',
@@ -133,13 +133,36 @@ const SEQ = {
       [1, 0, '200 OK + ảnh', 'HTTPS là HTTP chạy trong một kênh mã hoá TLS, cổng 443. Người nghe lén không đọc được nội dung.'],
     ] },
   ftp: {
-    name: 'FTP: truyền tập tin', actors: ['FTP Client', 'FTP Server'],
+    name: 'FTP chủ động (active)', actors: ['FTP Client', 'FTP Server'],
     m: [
       [0, 1, 'Kết nối cổng 21', 'Mở kết nối điều khiển. Kết nối này chỉ dùng để ra lệnh.'],
       [0, 1, 'USER, PASS', 'Đăng nhập. FTP gốc gửi mật khẩu không mã hoá, nên nay thường được thay bằng SFTP hoặc FTPS.'],
       [0, 1, 'RETR baitap.pdf', 'Ra lệnh tải tập tin về. Muốn tải lên thì dùng lệnh STOR.'],
-      [1, 0, 'Dữ liệu (cổng 20)', 'Mở kết nối thứ hai chỉ để chở dữ liệu. Ở chế độ chủ động (active), server dùng cổng 20. Ở chế độ bị động (passive), client tự mở kết nối tới một cổng khác của server.'],
+      [1, 0, 'Dữ liệu (cổng 20)', 'Client đã báo trước (lệnh PORT) nó đang chờ ở cổng nào. Server chủ động nối từ cổng 20 tới cổng đó để chở dữ liệu. Tường lửa hoặc NAT phía client hay chặn, vì đây là kết nối từ ngoài vào.'],
       [1, 0, '226 Hoàn tất', 'Báo kết quả trên kết nối điều khiển. Dùng hai kết nối riêng là đặc điểm nổi bật nhất của FTP.'],
+    ] },
+  ftpp: {
+    name: 'FTP bị động (passive)', actors: ['FTP Client', 'FTP Server'],
+    m: [
+      [0, 1, 'Kết nối cổng 21', 'Kết nối điều khiển vẫn mở như chế độ chủ động, sau đó đăng nhập bằng USER và PASS.'],
+      [0, 1, 'PASV', 'Client nói: tôi muốn dùng chế độ bị động, hãy cho tôi một cổng.'],
+      [1, 0, '227, cổng 50000', 'Server mở một cổng ngẫu nhiên, ví dụ 50000, và báo số cổng cho client.'],
+      [0, 1, 'Kết nối cổng 50000', 'Lần này client là bên mở kết nối dữ liệu. Kết nối đi từ trong ra ngoài nên tường lửa phía client thường cho qua.'],
+      [0, 1, 'RETR baitap.pdf', 'Lệnh tải tập tin vẫn đi trên kết nối điều khiển, cổng 21.'],
+      [1, 0, 'Dữ liệu', 'Dữ liệu đi trên kết nối cổng 50000. Đổi lại, phía server phải cho phép một dải cổng để client nối vào.'],
+      [1, 0, '226 Hoàn tất', 'Xong tập tin thì đóng kết nối dữ liệu, còn kết nối điều khiển vẫn giữ.'],
+    ] },
+  relay: {
+    name: 'DHCP relay: server ở mạng khác', actors: ['Máy mới', 'Router (relay)', 'DHCP Server'],
+    m: [
+      [0, 1, 'Discover (quảng bá)', 'Máy mới phát quảng bá trong mạng của mình. Router không chuyển gói quảng bá sang mạng khác, nên bình thường server sẽ không nhận được.'],
+      [1, 2, 'Discover (gửi thẳng)', 'Router được cấu hình làm relay nên gửi tiếp yêu cầu thẳng tới IP của server. Nó ghi kèm địa chỉ cổng của mình để server biết máy mới thuộc mạng nào.'],
+      [2, 1, 'Offer', 'Dựa vào địa chỉ đó, server chọn IP trong đúng dải (scope) của mạng ấy.'],
+      [1, 0, 'Offer', 'Router chuyển lời đề nghị về cho máy mới.'],
+      [0, 1, 'Request', 'Máy mới xin dùng địa chỉ được đề nghị, vẫn bằng quảng bá.'],
+      [1, 2, 'Request', 'Router chuyển tiếp cho server.'],
+      [2, 1, 'ACK', 'Server xác nhận cho thuê địa chỉ.'],
+      [1, 0, 'ACK', 'Máy mới nhận đủ cấu hình. Nhờ relay, một DHCP server phục vụ được nhiều mạng con.'],
     ] },
   mail: {
     name: 'SMTP, POP3, IMAP: thư điện tử', actors: ['An', 'Server của An', 'Server của Bình', 'Bình'],
@@ -186,7 +209,7 @@ const SERVICES = [
   { k: 'http', name: 'HTTP / HTTPS', full: 'Hypertext Transfer Protocol', port: 'TCP 80 / TCP 443',
     what: 'Giao thức client/server của World Wide Web: trình duyệt yêu cầu, web server trả về trang.',
     broke: 'Ping được máy chủ nhưng trang web không mở.' },
-  { k: 'ftp', name: 'FTP', full: 'File Transfer Protocol', port: 'TCP 21 (lệnh), TCP 20 (dữ liệu, chế độ active)',
+  { k: 'ftp', name: 'FTP', full: 'File Transfer Protocol', port: 'TCP 21 (lệnh), TCP 20 (dữ liệu, chế độ chủ động)',
     what: 'Truyền tập tin giữa máy khách và máy chủ, tải lên hoặc tải về, không phụ thuộc hệ điều hành.',
     broke: 'Đăng nhập được nhưng không tải được tập tin: thường do kết nối dữ liệu bị chặn.' },
   { k: 'tftp', name: 'TFTP', full: 'Trivial File Transfer Protocol', port: 'UDP 69',
@@ -236,10 +259,18 @@ const DEVICES = [
   { d: 'Router', l: '3. Network', by: 'Địa chỉ IP', how: 'Tra bảng định tuyến, chọn đường giữa các mạng', col: 'Mỗi cổng một miền', bc: 'Mỗi cổng một miền' },
   { d: 'Access Point', l: '2. Data Link', by: 'Địa chỉ MAC', how: 'Nối thiết bị Wi-Fi vào mạng có dây', col: 'Các máy chung kênh sóng', bc: 'Chung' },
   { d: 'Firewall', l: '3 và 4, có loại tới tầng 7', by: 'IP, cổng, trạng thái kết nối', how: 'Cho qua hoặc chặn theo luật', col: 'Mỗi cổng một miền', bc: 'Tách, nếu chạy như router' },
-  { d: 'Card mạng (NIC)', l: '1 và 2', by: 'Địa chỉ MAC của chính nó', how: 'Gắn máy vào mạng, đổi dữ liệu thành tín hiệu và ngược lại', col: 'Không chia', bc: 'Không chia' },
-  { d: 'Modem', l: '1. Physical', by: 'Không đọc địa chỉ', how: 'Đổi tín hiệu số sang dạng truyền được trên đường điện thoại, cáp truyền hình, rồi đổi lại', col: 'Không chia', bc: 'Không chia' },
-  { d: 'Gateway', l: 'Có thể tới tầng 7', by: 'Giao thức của hai bên', how: 'Chuyển đổi giữa hai hệ thống dùng giao thức khác nhau', col: 'Tuỳ thiết bị', bc: 'Tuỳ thiết bị' },
 ];
+
+const FIRE_TABLE = `<table class="stack"><thead><tr><th>Loại</th><th>Tầng</th><th>Cách lọc</th><th>Ưu và nhược</th></tr></thead><tbody>
+<tr><td>Lọc gói (packet filtering)</td><td>3 và 4</td><td>Xét riêng từng gói theo IP, cổng, giao thức</td><td>Nhanh, rẻ. Không xem nội dung, dễ bị giả mạo IP</td></tr>
+<tr><td>Cổng mức mạch (circuit-level gateway)</td><td>5 (Session)</td><td>Kiểm tra việc thiết lập kết nối, rồi nối hộ hai bên</td><td>Che được mạng nội bộ. Không xem nội dung</td></tr>
+<tr><td>Cổng ứng dụng (application gateway, proxy)</td><td>7</td><td>Đứng giữa, đọc và lọc theo từng giao thức như HTTP, FTP</td><td>Kiểm soát chi tiết. Chậm hơn, tốn tài nguyên</td></tr>
+<tr><td>Kiểm tra trạng thái nhiều lớp (stateful multilayer inspection)</td><td>3 đến 7</td><td>Nhớ trạng thái từng kết nối, kết hợp cả ba cách trên</td><td>Bảo mật cao, hiệu suất tốt. Đắt và phức tạp</td></tr></tbody></table>`;
+const BRIDGE_ROUTER = `<table class="stack"><thead><tr><th>Tiêu chí</th><th>Bridge</th><th>Router</th></tr></thead><tbody>
+<tr><td>Tầng OSI</td><td>2 (Data Link)</td><td>3 (Network)</td></tr><tr><td>Dựa vào</td><td>Địa chỉ MAC</td><td>Địa chỉ IP</td></tr>
+<tr><td>Đơn vị xử lý</td><td>Frame</td><td>Gói tin (packet)</td></tr><tr><td>Nối</td><td>Các đoạn của cùng một mạng LAN</td><td>Các mạng khác nhau, kể cả LAN với WAN</td></tr>
+<tr><td>Gói quảng bá</td><td>Cho đi qua</td><td>Chặn lại</td></tr><tr><td>Chọn đường</td><td>Không</td><td>Có, nhờ bảng định tuyến</td></tr>
+<tr><td>Cấu hình, chi phí</td><td>Đơn giản, rẻ</td><td>Phức tạp và đắt hơn</td></tr></tbody></table>`;
 
 // Tìm hiểu từng thiết bị. exam: các đề cuối kỳ đã hỏi. sim: mở mô phỏng tương ứng. essay: câu tự luận liên quan.
 const DEVINFO = [
@@ -274,7 +305,8 @@ const DEVINFO = [
     ex: ['Switch 24 cổng nối các máy trong một phòng thực hành.', 'Switch nhỏ 5 cổng trên bàn làm việc để chia thêm cổng mạng.'],
     when: 'Khi cần nối nhiều máy trong cùng một phòng, cùng một mạng con.',
     mix: 'Switch vẫn chuyển gói quảng bá tới mọi cổng. Muốn chặn quảng bá phải dùng router hoặc chia VLAN.',
-    more: [['Switch layer 3 là gì?', 'Là switch có thêm khả năng định tuyến giữa các mạng con hoặc VLAN, nên thay được router trong mạng nội bộ.']],
+    more: [['Switch đã gửi đúng máy, sao vẫn cần chia mạng con?', 'Vì switch vẫn chuyển gói quảng bá tới mọi máy. Mạng càng đông thì quảng bá (ARP, DHCP) càng nhiều, và một máy có sự cố ảnh hưởng cả mạng. Chia mạng con rồi nối qua router sẽ giữ quảng bá trong từng phòng, đồng thời đặt được chính sách bảo mật riêng.'],
+      ['Switch layer 3 là gì?', 'Là switch có thêm khả năng định tuyến giữa các mạng con hoặc VLAN, nên thay được router trong mạng nội bộ.']],
     exam: [['HK2 2018-2019, 2019-2020, 2022-2023', 'Các phòng đã có switch, cần thêm thiết bị gì để các mạng con liên lạc']], sim: 'switch', essay: ['e3d', 'e3f'] },
   { k: 'hub', name: 'Hub', vi: 'Bộ tập trung', icon: 'hub', layer: 'Tầng 1 (Physical)',
     what: 'Thiết bị trung tâm của mạng hình sao, nhận tín hiệu ở một cổng và phát ra tất cả các cổng còn lại.',
@@ -288,9 +320,10 @@ const DEVINFO = [
     what: 'Thiết bị hoặc phần mềm kiểm soát lưu lượng ra vào mạng theo một bộ luật, thường đặt giữa mạng nội bộ và Internet.',
     how: ['Xem địa chỉ IP, số cổng, giao thức và trạng thái kết nối.', 'Dò luật từ trên xuống, gặp luật khớp đầu tiên thì áp dụng.', 'Không khớp luật nào thì chặn.'],
     ex: ['Windows Defender Firewall trên máy tính (phần mềm).', 'Thiết bị tường lửa đặt sau router của công ty (phần cứng).'],
+    more: [['Có những loại firewall nào?', FIRE_TABLE]],
     when: 'Khi cần bảo vệ mạng nội bộ và kiểm soát ai được truy cập gì.',
     mix: 'Router trả lời "đi đường nào", firewall trả lời "có được đi không".',
-    exam: [], sim: 'fire', essay: ['e3e'] },
+    exam: [], sim: 'fire', essay: ['e3h'] },
   { k: 'repeater', name: 'Repeater', vi: 'Bộ lặp', icon: 'hub', layer: 'Tầng 1 (Physical)',
     what: 'Thiết bị tái tạo và khuếch đại tín hiệu để truyền xa hơn giới hạn của cáp.',
     how: ['Nhận tín hiệu đã yếu ở một đầu.', 'Khôi phục và phát lại ở đầu kia, không đọc nội dung hay địa chỉ.'],
@@ -300,7 +333,8 @@ const DEVINFO = [
     what: 'Thiết bị nối hai đoạn mạng thành một mạng lớn, và chỉ chuyển frame sang đoạn kia khi cần.',
     how: ['Học MAC của các máy ở mỗi phía.', 'Người gửi và người nhận cùng phía thì không chuyển sang phía kia.', 'Khác phía thì chuyển.'],
     ex: ['Nối hai đoạn Ethernet cũ để giảm đụng độ.', 'Linux Bridge nối các máy ảo với nhau, là một bridge bằng phần mềm.'],
-    when: 'Bản phần cứng nay đã được switch thay thế.', mix: 'Bridge nhiều cổng chính là switch.', exam: [], essay: ['e3f'] },
+    when: 'Bản phần cứng nay đã được switch thay thế.', mix: 'Bridge nhiều cổng chính là switch.',
+    more: [['Bridge khác Router ở điểm nào?', BRIDGE_ROUTER]], exam: [], essay: ['e3i'] },
   { k: 'nic', name: 'Card mạng (NIC)', vi: 'Network Interface Card', icon: 'nic', layer: 'Tầng 1 và tầng 2',
     what: 'Phần cứng gắn trong máy để nối máy vào mạng, có dây hoặc không dây. Mỗi card mang một địa chỉ MAC.',
     how: ['Đóng dữ liệu thành frame và đổi thành tín hiệu để gửi.', 'Khi nhận, kiểm tra MAC đích và kiểm lỗi rồi mới đưa lên trên.'],
@@ -401,6 +435,10 @@ const QUIZ = [
   { id: 'b11', c: 2, q: 'Máy A gửi gói tin cho máy B ở mạng khác. Khi rời máy A, gói tin mang địa chỉ đích nào?', o: ['IP của B, MAC của gateway', 'IP của gateway, MAC của B', 'IP của B, MAC của B', 'IP của gateway, MAC của gateway'], w: 'IP đích luôn là nơi đến cuối cùng. MAC đích chỉ là chặng kế tiếp, ở đây là cổng router.' },
   { id: 'b12', c: 2, q: 'Proxy ARP là gì?', o: ['Router trả lời ARP thay cho máy ở mạng khác, bằng MAC của chính nó', 'Máy chủ lưu sẵn mọi địa chỉ MAC trên Internet', 'Cách DHCP cấp địa chỉ MAC', 'Switch phát tràn khi bảng MAC trống'], w: 'Nhờ đó máy không dùng gateway vẫn gửi được gói tin qua router. Cách chuẩn vẫn là đặt đúng default gateway.' },
   // Câu 3
+  { id: 'b13', c: 2, q: 'Client nằm sau tường lửa chặn mọi kết nối từ ngoài vào. Nên dùng FTP chế độ nào?', o: ['Bị động (passive)', 'Chủ động (active)', 'Cả hai đều không được', 'Chế độ nào cũng như nhau'], w: 'Ở chế độ bị động, client mở cả hai kết nối từ trong ra ngoài. Ở chế độ chủ động, server nối ngược vào client nên bị chặn.' },
+  { id: 'b14', c: 2, q: 'DHCP server ở mạng khác với máy con. Cần thêm gì để máy con vẫn xin được IP?', o: ['Router cấu hình DHCP relay', 'Đổi switch thành hub', 'Một DNS server', 'Bật Proxy ARP'], w: 'Router không chuyển gói quảng bá Discover. Relay nhận gói đó rồi gửi thẳng tới DHCP server.' },
+  { id: 'b15', c: 2, q: 'Proxy server làm gì?', o: ['Đứng giữa client và Internet, gửi yêu cầu thay cho client', 'Đổi tên miền thành IP', 'Cấp IP cho client', 'Tìm địa chỉ MAC của gateway'], w: 'Nhờ đứng giữa, proxy lọc được nội dung, lưu đệm trang hay dùng và che địa chỉ IP nội bộ.' },
+  { id: 'b16', c: 2, q: 'Secondary DNS server khác Primary ở điểm nào?', o: ['Giữ bản sao dữ liệu lấy từ Primary, để dự phòng và chia tải', 'Chỉ dùng cho mạng LAN', 'Không trả lời truy vấn', 'Là nơi sửa bản ghi gốc'], w: 'Bản gốc được sửa ở Primary, sau đó Secondary sao chép về.' },
   { id: 'c1', c: 3, q: 'Phòng máy dùng hub, 20 máy cùng tải file thì rất chậm. Thay bằng thiết bị nào là hợp lý nhất?', o: ['Switch', 'Repeater', 'Thêm một hub nữa', 'Modem'], w: 'Hub khiến mọi máy chung một miền đụng độ. Switch cho mỗi cổng một miền riêng và chỉ gửi tới đúng máy.' },
   { id: 'c2', c: 3, q: 'Switch mới bật lên, bảng MAC còn trống. Nó nhận frame gửi cho máy B thì làm gì?', o: ['Phát ra mọi cổng trừ cổng vừa nhận', 'Bỏ frame', 'Gửi cho router', 'Trả frame lại máy gửi'], w: 'Chưa biết B ở cổng nào thì switch phải phát tràn (flood). Khi B trả lời, switch sẽ học được cổng của B.' },
   { id: 'c3', c: 3, q: 'Switch học địa chỉ MAC từ đâu?', o: ['Địa chỉ MAC nguồn của frame nhận được', 'Địa chỉ MAC đích của frame', 'Địa chỉ IP nguồn', 'Người quản trị phải nhập tay'], w: 'Frame từ A đi vào cổng 1 thì A chắc chắn nằm ở cổng 1. Địa chỉ đích không nói lên điều đó.' },
@@ -414,6 +452,8 @@ const QUIZ = [
   { id: 'c11', c: 3, q: 'Địa chỉ MAC được ghi sẵn ở đâu?', o: ['Trong card mạng', 'Trong hệ điều hành', 'Trong DHCP server', 'Trong dây cáp'], w: 'Mỗi card mạng có một địa chỉ MAC 48 bit do nhà sản xuất ghi. Máy có hai card thì có hai địa chỉ MAC.' },
   { id: 'c12', c: 3, q: 'Thiết bị nào đổi tín hiệu số của máy tính sang dạng truyền được trên đường điện thoại?', o: ['Modem', 'Switch', 'Router', 'Bridge'], w: 'Modem là viết tắt của modulator và demodulator, tức điều chế và giải điều chế. Hộp "modem ADSL" ở nhà thường gộp cả modem, router và switch.' },
   // Câu 4
+  { id: 'c13', c: 3, q: 'Firewall lọc gói (packet filtering) không làm được việc nào?', o: ['Chặn theo nội dung trang web', 'Chặn theo địa chỉ IP nguồn', 'Chặn theo số cổng', 'Chặn theo giao thức TCP hoặc UDP'], w: 'Loại này chỉ đọc header ở tầng 3 và 4. Muốn xét nội dung phải dùng cổng ứng dụng (proxy).' },
+  { id: 'c14', c: 3, q: 'Điểm nào Router làm được mà Bridge thì không?', o: ['Nối hai mạng IP khác nhau và chọn đường đi', 'Đọc địa chỉ MAC', 'Nối hai đoạn mạng LAN', 'Lọc bớt frame không cần chuyển'], w: 'Bridge ở tầng 2, chỉ nối các đoạn của cùng một mạng. Router ở tầng 3, dựa vào IP để định tuyến.' },
   { id: 'd1', c: 4, q: 'Một phòng có 32 máy cần mạng con nhỏ nhất là gì?', o: ['/26', '/27', '/28', '/25'], w: '/27 có 32 địa chỉ nhưng chỉ dùng được 30, vì phải trừ địa chỉ mạng và broadcast. Đây là bẫy rất hay gặp.' },
   { id: 'd2', c: 4, q: 'Chia 192.168.1.0/24 thành 4 mạng con bằng nhau thì prefix mới là bao nhiêu?', o: ['/26', '/27', '/28', '/25'], w: '4 = 2², mượn 2 bit, nên 24 + 2 = 26.' },
   { id: 'd3', c: 4, q: 'Địa chỉ 192.168.1.64/26 là địa chỉ gì?', o: ['Địa chỉ mạng', 'Địa chỉ host', 'Địa chỉ broadcast', 'Địa chỉ loopback'], w: 'Bước nhảy của /26 là 64, nên 64 là đầu khối: toàn bộ bit host bằng 0.' },
@@ -527,6 +567,24 @@ const ESSAY = [
 <tr><td>Tài nguyên cần</td><td>Nhiều hơn</td><td>Rất ít</td></tr>
 <tr><td>Dùng khi</td><td>Tải tập tin nói chung</td><td>Nạp cấu hình, hệ điều hành cho router, switch trong mạng nội bộ</td></tr></tbody></table>
 <p>TFTP chạy trên UDP nhưng tự có báo nhận cho từng khối dữ liệu, nên vẫn phát hiện được khối bị mất.</p>` },
+  { id: 'e2i', c: 2, src: 'Câu tự soạn theo tài liệu VLE', t: 'FTP dùng hai kết nối nào? Phân biệt chế độ chủ động và bị động.',
+    k: ['Kết nối điều khiển cổng 21, giữ suốt phiên', 'Kết nối dữ liệu mở khi truyền tập tin, xong thì đóng', 'Chủ động: server nối tới client', 'Bị động: client nối tới cổng do server báo', 'Nêu ảnh hưởng của tường lửa'],
+    a: `<p>FTP chạy trên TCP theo mô hình client/server, dùng hai kết nối riêng:</p><ul><li><b>Điều khiển:</b> cổng 21 của server, chở lệnh và phản hồi, giữ suốt phiên.</li><li><b>Dữ liệu:</b> mở mỗi khi truyền tập tin hoặc liệt kê thư mục, xong thì đóng.</li></ul>
+<table class="stack"><thead><tr><th>Tiêu chí</th><th>Chủ động (active)</th><th>Bị động (passive)</th></tr></thead><tbody>
+<tr><td>Ai mở kết nối dữ liệu</td><td>Server</td><td>Client</td></tr><tr><td>Lệnh</td><td>PORT, client báo cổng đang chờ</td><td>PASV, server báo cổng đang chờ</td></tr>
+<tr><td>Cổng dữ liệu của server</td><td>20</td><td>Một cổng ngẫu nhiên từ 1024 trở lên</td></tr>
+<tr><td>Tường lửa</td><td>Phía client dễ chặn, vì là kết nối từ ngoài vào</td><td>Phía client cho qua, nhưng server phải mở một dải cổng</td></tr></tbody></table>` },
+  { id: 'e2j', c: 2, src: 'Câu hỏi Lab 3', t: 'Trình bày nguyên lý hoạt động của DHCP. Nêu ưu điểm, nhược điểm và vai trò của DHCP relay.',
+    k: ['Đúng thứ tự Discover, Offer, Request, ACK', 'Discover là quảng bá vì máy chưa có IP', 'Ưu điểm: tập trung, tránh trùng IP, đỡ cấu hình tay', 'Nhược điểm: không xác thực, server hỏng thì máy mới không có IP', 'Relay chuyển yêu cầu sang server ở mạng khác'],
+    a: `<ol><li><b>Discover:</b> máy mới phát quảng bá để tìm DHCP server.</li><li><b>Offer:</b> server đề nghị một địa chỉ còn trống.</li><li><b>Request:</b> máy xin dùng địa chỉ đó.</li><li><b>ACK:</b> server xác nhận, cho thuê có thời hạn, kèm subnet mask, gateway và DNS.</li></ol>
+<p><b>Ưu điểm:</b> quản lý IP tập trung, tránh trùng địa chỉ, máy chuyển mạng vẫn dùng được ngay.</p>
+<p><b>Nhược điểm:</b> DHCP gốc không xác thực, nên một server giả có thể cấp sai gateway để nghe lén, hoặc kẻ xấu xin hết địa chỉ. Server hỏng thì máy mới không có IP.</p>
+<p><b>DHCP relay:</b> router không chuyển gói quảng bá, nên khi server ở mạng khác, router (hoặc một máy) làm relay sẽ nhận yêu cầu và gửi thẳng tới server. Nhờ đó một server phục vụ được nhiều mạng con.</p>` },
+  { id: 'e2k', c: 2, src: 'Câu tự soạn theo tài liệu VLE', t: 'Proxy server là gì? Nêu cách hoạt động và lợi ích.',
+    k: ['Máy trung gian giữa client và Internet', 'Nhận yêu cầu, xét luật, rồi gửi thay client', 'Lọc nội dung, kiểm soát truy cập', 'Lưu đệm (cache) để tăng tốc', 'Che địa chỉ IP nội bộ'],
+    a: `<p><b>Proxy server</b> là máy trung gian giữa người dùng và Internet.</p><p><b>Hoạt động:</b> client gửi yêu cầu tới proxy. Proxy xét có cho phép không. Nếu cho, proxy tự kết nối tới server thật, nhận kết quả rồi trả về cho client. Server thật chỉ thấy địa chỉ của proxy.</p>
+<p><b>Lợi ích:</b> lọc nội dung và kiểm soát ai được truy cập gì, lưu đệm trang hay dùng để tải nhanh và đỡ băng thông, che địa chỉ IP nội bộ.</p>
+<p><b>Hạn chế:</b> proxy quá tải thì mọi người đều chậm, proxy hỏng thì mất truy cập, và chủ proxy có thể theo dõi lưu lượng không mã hoá.</p>` },
   { id: 'e2g', c: 2, src: 'Câu tự soạn theo slide bài 5', t: 'Phân biệt địa chỉ MAC, địa chỉ IP và tên miền. Giao thức nào chuyển đổi giữa chúng?',
     k: ['MAC: 48 bit, ghi trong card mạng, dùng trong một mạng LAN', 'IP: 32 bit (IPv4), do người dùng đặt hoặc DHCP cấp, dùng trên liên mạng', 'Tên miền: tên dễ nhớ cho con người', 'DNS đổi tên miền thành IP', 'ARP tìm MAC từ IP'],
     a: `<table class="stack"><thead><tr><th>Tiêu chí</th><th>Địa chỉ MAC</th><th>Địa chỉ IP</th><th>Tên miền</th></tr></thead><tbody>
@@ -574,6 +632,12 @@ const ESSAY = [
 <p><b>Chức năng:</b> cho phép hoặc chặn dựa vào địa chỉ IP, số cổng, giao thức và trạng thái kết nối. Loại hiện đại xem được cả nội dung ở tầng ứng dụng. Ngoài ra còn ghi nhật ký để theo dõi.</p>
 <p><b>Khác Router:</b> router trả lời câu hỏi "đi đường nào", firewall trả lời câu hỏi "có được đi không". Nhiều thiết bị gộp cả hai.</p>
 <p><b>Ví dụ luật:</b> cho máy nội bộ truy cập web cổng 443, chặn mọi kết nối Remote Desktop cổng 3389 từ Internet vào.</p>` },
+  { id: 'e3h', c: 3, src: 'Câu tự soạn theo tài liệu VLE', t: 'Kể tên các loại Firewall. Mỗi loại lọc ở tầng nào và có ưu, nhược điểm gì?',
+    k: ['Lọc gói: tầng 3 và 4, nhanh nhưng không xem nội dung', 'Cổng mức mạch: tầng Session, kiểm tra việc thiết lập kết nối', 'Cổng ứng dụng (proxy): tầng 7, chi tiết nhưng chậm', 'Kiểm tra trạng thái nhiều lớp: kết hợp, bảo mật cao, đắt', 'Nêu ví dụ hoặc trường hợp dùng'],
+    a: FIRE_TABLE + '<p><b>Ví dụ:</b> chặn cổng 23 (Telnet) chỉ cần lọc gói. Chặn nhân viên vào một trang web cụ thể thì cần cổng ứng dụng.</p>' },
+  { id: 'e3i', c: 3, src: 'Câu tự soạn theo tài liệu VLE', t: 'So sánh Bridge và Router. Khi nào dùng loại nào?',
+    k: ['Bridge tầng 2, Router tầng 3', 'Bridge dùng MAC và frame, Router dùng IP và gói tin', 'Bridge nối đoạn cùng mạng, Router nối các mạng khác nhau', 'Quảng bá: Bridge cho qua, Router chặn', 'Nêu trường hợp dùng'],
+    a: BRIDGE_ROUTER + '<p><b>Dùng Bridge</b> (nay là switch) để mở rộng một mạng LAN mà không đổi địa chỉ IP. <b>Dùng Router</b> khi cần nối các mạng con khác nhau hoặc ra Internet.</p>' },
   { id: 'e3f', c: 3, src: 'Câu tự soạn theo slide bài 2', t: 'Phân biệt Repeater với Hub, và Bridge với Switch.',
     k: ['Repeater và Hub cùng ở tầng 1, không đọc địa chỉ', 'Hub giống repeater nhiều cổng, làm trung tâm mạng hình sao', 'Bridge và Switch cùng ở tầng 2, dựa vào địa chỉ MAC', 'Bridge thường 2 cổng, switch nhiều cổng, nhanh hơn, chia được VLAN', 'Nêu khác biệt về miền đụng độ giữa hai nhóm'],
     a: `<table class="stack"><thead><tr><th>Thiết bị</th><th>Tầng</th><th>Số cổng</th><th>Làm gì</th><th>Miền đụng độ</th></tr></thead><tbody>
@@ -731,6 +795,10 @@ const ERRATA = [
   ['Slide bài 2, trang 7', 'Cáp đồng trục mỏng dài tối đa 187 m', 'Chuẩn 10BASE2 quy định 185 m.'],
   ['Slide bài 2, trang 13', 'Cat 6 dùng cho đường truyền 10.000 Mb/s', 'Cat 6 chỉ đạt 10 Gb/s ở đoạn ngắn, khoảng 55 m trở xuống. Muốn đủ 100 m cần Cat 6a.'],
   ['Slide bài 2, trang 19', 'Hub chủ động kiểm soát lưu lượng và sửa lỗi', 'Hub chủ động chỉ tái tạo tín hiệu. Nó không đọc frame nên không sửa lỗi dữ liệu.'],
+  ['Lab 3, mục 3.2', 'Subnet mask 192.168.2.254', 'Đó là IP của server. Subnet mask là 255.255.255.0.'],
+  ['Tài liệu thực hành, bài 7', 'Router khác area thì không trao đổi được thông tin định tuyến', 'Hai router nối trực tiếp phải cùng area trên đường nối đó. Các area khác nhau vẫn thông nhau qua router biên (ABR) nối với area 0.'],
+  ['Tài liệu VLE về cáp', 'Cat 5 đạt tới 200 Mb/s', 'Cat 5 dùng cho Ethernet 100 Mb/s. Cat 5e dùng cho 1 Gb/s.'],
+  ['Tài liệu VLE về thiết bị, phần thuật ngữ', 'RJ45 là đầu nối của cáp đồng trục', 'RJ-45 dùng cho cáp xoắn đôi. Cáp đồng trục mạng LAN dùng đầu BNC.'],
   ['Tài liệu thực hành, bài 4 và 6', 'ip route 0.0.0.0.0.0.0.0 [next-hop]', 'Thiếu dấu cách. Lệnh đúng: ip route 0.0.0.0 0.0.0.0 [next-hop].'],
 ];
 

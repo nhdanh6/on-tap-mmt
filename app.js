@@ -33,7 +33,7 @@ const TASKS = {
 };
 const INFO = {
   1: ['Mô hình OSI và TCP/IP', 'Bảy tầng, bốn lớp, TCP và UDP. Kiến thức chương 3.'],
-  2: ['Dịch vụ mạng', 'HTTP, FTP, DNS, DHCP và thư điện tử.'],
+  2: ['Dịch vụ mạng', 'HTTP, FTP, DNS, DHCP, thư điện tử, proxy và VPN.'],
   3: ['Thiết bị mạng', 'Từng thiết bị là gì, hoạt động ra sao. Router có mặt trong cả 5 đề cũ.'],
   4: ['Chia mạng con', 'Khoảng 5–6 điểm. Lớp IP, CIDR, soi từng bit, chia đều, chia theo số máy, và trả lời được câu "có chia được không".'],
 };
@@ -194,7 +194,7 @@ $('proto-t').innerHTML = PROTO_TABLE;
 }
 
 // ===== Câu 2 =====
-const SV = ['web', 'dhcp', 'dns', 'http', 'ftp', 'mail', 'arp', 'arp2', 'proxy', 'ping'];
+const SV = ['web', 'dhcp', 'dns', 'http', 'ftp', 'ftpp', 'mail', 'arp', 'arp2', 'proxy', 'relay', 'ping'];
 seg($('svc-s'), SV.map(k => [k, SEQ[k].name]), 'web', k => { stopPlay(); seqPlayer($('svc-p'), k); });
 seqPlayer($('svc-p'), 'web');
 $('svc-table').tBodies[0].innerHTML = SERVICES.map(s => `<tr><td>${s.name}<br><span class="mute" style="font-weight:400;font-size:14px">${s.full}</span></td><td>${s.what}</td><td>${s.port}</td><td>${s.broke}</td></tr>`).join('');
@@ -214,7 +214,7 @@ function drawDevInfo() {
     <h4>Hoạt động thế nào</h4><ol>${x.how.map(t => `<li>${t}</li>`).join('')}</ol>
     <h4>Ví dụ thực tế</h4><ul>${x.ex.map(t => `<li>${t}</li>`).join('')}</ul>
     <h4>Dùng khi nào</h4><p>${x.when}</p><h4>Dễ nhầm</h4><p>${x.mix}</p>
-    ${x.more ? `<div class="think">${x.more.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>` : ''}
+    ${x.more ? `<div class="think">${x.more.map(([q, a]) => `<details><summary>${q}</summary>${a.startsWith('<table') ? a : `<p>${a}</p>`}</details>`).join('')}</div>` : ''}
     ${x.exam.length ? `<h4>Đề đã hỏi</h4><ul>${x.exam.map(([y, q]) => `<li><b>${y}:</b> ${q}</li>`).join('')}</ul>` : '<p class="small">Chưa ra trong 5 đề cuối kỳ bạn có.</p>'}
     <div class="ctl"><button class="btn" data-go="es-${x.essay[0]}">Làm câu tự luận</button>${x.sim ? `<button class="btn ghost" data-go="dev" data-sim="${x.sim}">Gửi thử gói tin</button>` : ''}</div>`;
 }
